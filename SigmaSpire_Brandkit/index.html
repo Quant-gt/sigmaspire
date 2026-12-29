@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SigmaSpire — Official Brand Kit & Design System v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens/brand-tokens.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--ss-font-display);
+      background-color: #11100E;
+      background-image: radial-gradient(circle at 50% 0%, #271F24 0%, #181614 45%, #11100E 100%);
+      color: #F4F1EA;
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+    header {
+      padding: 60px 24px 40px;
+      text-align: center;
+      border-bottom: 1px solid rgba(244, 241, 234, 0.08);
+      position: relative;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #181614;
+      border: 1px solid rgba(224, 122, 95, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--ss-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #E07A5F;
+      margin-bottom: 20px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #5E72E4;
+      box-shadow: 0 0 8px #5E72E4;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+    h1 span {
+      background: linear-gradient(135deg, #C85A32 0%, #E07A5F 50%, #F29E4C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.lead {
+      font-family: var(--ss-font-mono);
+      color: #A6A096;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    section {
+      margin-top: 60px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(244, 241, 234, 0.08);
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-tag {
+      font-family: var(--ss-font-mono);
+      font-size: 11px;
+      color: #E07A5F;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: #181614;
+      border: 1px solid rgba(244, 241, 234, 0.08);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(224, 122, 95, 0.35);
+      transform: translateY(-2px);
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .card-label {
+      font-family: var(--ss-font-mono);
+      font-size: 11px;
+      color: #A6A096;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .card-preview {
+      width: 100%;
+      height: 200px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-preview.dark-preview {
+      background: #11100E;
+      border: 1px solid rgba(244, 241, 234, 0.06);
+    }
+    .card-preview.light-preview {
+      background: #F4F1EA;
+      border: 1px solid rgba(17, 16, 14, 0.12);
+    }
+    .card-preview.checker-preview {
+      background-color: #1a1a1e;
+      background-image: linear-gradient(45deg, #141417 25%, transparent 25%), linear-gradient(-45deg, #141417 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #141417 75%), linear-gradient(-45deg, transparent 75%, #141417 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+      border: 1px solid rgba(244, 241, 234, 0.06);
+    }
+    .card-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+    a.btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: var(--ss-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #C85A32 0%, #E07A5F 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(200, 90, 50, 0.3);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #E07A5F 0%, #F29E4C 100%);
+      color: #11100E;
+    }
+    .btn-secondary {
+      background: rgba(244, 241, 234, 0.06);
+      color: #F4F1EA;
+      border: 1px solid rgba(244, 241, 234, 0.12);
+    }
+    .btn-secondary:hover {
+      background: rgba(244, 241, 234, 0.12);
+      border-color: rgba(244, 241, 234, 0.24);
+    }
+
+    /* Colors Section */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .color-card {
+      background: #181614;
+      border: 1px solid rgba(244, 241, 234, 0.08);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .color-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(244, 241, 234, 0.2);
+    }
+    .color-swatch {
+      height: 100px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+    }
+    .color-info {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .color-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .color-role {
+      font-size: 11px;
+      color: #A6A096;
+      font-family: var(--ss-font-body);
+    }
+    .color-hex {
+      font-family: var(--ss-font-mono);
+      font-size: 12px;
+      color: #E07A5F;
+      font-weight: 600;
+    }
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #E07A5F;
+      color: #11100E;
+      font-family: var(--ss-font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Ratio bar */
+    .ratio-container {
+      background: #181614;
+      border: 1px solid rgba(244, 241, 234, 0.08);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .ratio-bar {
+      height: 32px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 12px;
+    }
+    .ratio-segment {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ss-font-mono);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .ratio-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--ss-font-mono);
+      font-size: 11px;
+      color: #A6A096;
+    }
+
+    /* Typography Box */
+    .type-specimen {
+      background: #181614;
+      border: 1px solid rgba(244, 241, 234, 0.08);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .type-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(244, 241, 234, 0.06);
+    }
+    .type-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .type-meta {
+      font-family: var(--ss-font-mono);
+      font-size: 11px;
+      color: #E07A5F;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Official Brand Kit v2.0
+    </div>
+    <h1>SIGMA<span>SPIRE</span></h1>
+    <p class="lead">Institutional Algorithmic Execution • IN &amp; US Markets</p>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. PRIMARY LOGOS -->
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-tag">01 // Primary Brand Marks</div>
+          <div class="section-title">Master Logo Lockups</div>
+        </div>
+      </div>
+      <div class="grid">
+        <!-- 1: Primary Dark BG -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">PRIMARY DARK CANVAS</span>
+            <span class="card-label">640×200</span>
+          </div>
+          <div class="card-preview dark-preview">
+            <img src="logos-svg/sigmaspire-primary-dark-bg.svg" alt="Primary Dark BG" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-primary-dark-bg.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-primary-dark-bg.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+
+        <!-- 2: Primary Dark Transparent -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">TRANSPARENT (DARK UI)</span>
+            <span class="card-label">640×200</span>
+          </div>
+          <div class="card-preview checker-preview">
+            <img src="logos-svg/sigmaspire-primary-dark-transparent.svg" alt="Primary Dark Transparent" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-primary-dark-transparent.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-primary-dark-transparent.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+
+        <!-- 3: Primary Light Transparent -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">TRANSPARENT (LIGHT UI &amp; PRINT)</span>
+            <span class="card-label">640×200</span>
+          </div>
+          <div class="card-preview light-preview">
+            <img src="logos-svg/sigmaspire-primary-light-transparent.svg" alt="Primary Light Transparent" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-primary-light-transparent.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-primary-light-transparent.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ICONS & BADGES -->
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-tag">02 // Standalone Emblems</div>
+          <div class="section-title">App Icons, Squircle &amp; Badges</div>
+        </div>
+      </div>
+      <div class="grid">
+        <!-- 4: Squircle App Icon -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">APP SQUIRCLE ICON</span>
+            <span class="card-label">512×512</span>
+          </div>
+          <div class="card-preview dark-preview">
+            <img src="logos-svg/sigmaspire-icon-dark-bg.svg" style="max-height: 140px;" alt="App Icon Squircle" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-icon-dark-bg.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-icon-dark-bg.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+
+        <!-- 5: Transparent Emblem -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">TRANSPARENT EMBLEM</span>
+            <span class="card-label">512×512</span>
+          </div>
+          <div class="card-preview checker-preview">
+            <img src="logos-svg/sigmaspire-icon-color.svg" style="max-height: 140px;" alt="Transparent Emblem" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-icon-color.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-icon-color.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+
+        <!-- 6: Stacked Lockup -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">STACKED BADGE LOCKUP</span>
+            <span class="card-label">800×760</span>
+          </div>
+          <div class="card-preview dark-preview">
+            <img src="logos-svg/sigmaspire-stacked-dark.svg" style="max-height: 160px;" alt="Stacked Badge Lockup" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-stacked-dark.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-stacked-dark.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MONOCHROME & SOCIAL -->
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-tag">03 // High-Contrast &amp; Social</div>
+          <div class="section-title">Monochrome &amp; OpenGraph Assets</div>
+        </div>
+      </div>
+      <div class="grid">
+        <!-- 7: Mono White -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">MONO WHITE (STAMP / ENGRAVE)</span>
+            <span class="card-label">640×200</span>
+          </div>
+          <div class="card-preview checker-preview">
+            <img src="logos-svg/sigmaspire-primary-mono-white.svg" alt="Mono White" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-primary-mono-white.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-primary-mono-white.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+
+        <!-- 8: Mono Black -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">MONO BLACK (LEGAL / PRINT)</span>
+            <span class="card-label">640×200</span>
+          </div>
+          <div class="card-preview light-preview">
+            <img src="logos-svg/sigmaspire-primary-mono-black.svg" alt="Mono Black" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-primary-mono-black.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-primary-mono-black.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+
+        <!-- 9: OpenGraph Social Card -->
+        <div class="card">
+          <div class="card-meta">
+            <span class="card-label">OPENGRAPH SOCIAL PREVIEW</span>
+            <span class="card-label">1200×630</span>
+          </div>
+          <div class="card-preview dark-preview">
+            <img src="logos-svg/sigmaspire-social-og.svg" alt="Social Card" />
+          </div>
+          <div class="btn-row">
+            <a href="logos-svg/sigmaspire-social-og.svg" download class="btn btn-primary">SVG Vector</a>
+            <a href="logos-png/sigmaspire-social-og.png" download class="btn btn-secondary">PNG High-Res</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. COLOR ARCHITECTURE -->
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-tag">04 // Design Tokens</div>
+          <div class="section-title">Color System &amp; Usage Ratio</div>
+        </div>
+      </div>
+
+      <!-- Ratio Bar -->
+      <div class="ratio-container">
+        <div class="ratio-bar">
+          <div class="ratio-segment" style="width: 60%; background: #181614; color: #A6A096;">60% Argon Void</div>
+          <div class="ratio-segment" style="width: 25%; background: #F4F1EA; color: #11100E;">25% Ivory</div>
+          <div class="ratio-segment" style="width: 10%; background: #E07A5F; color: #11100E; font-weight: 700;">10% Copper</div>
+          <div class="ratio-segment" style="width: 5%; background: #5E72E4; color: #FFFFFF;">5%</div>
+        </div>
+        <div class="ratio-legend">
+          <span>• 60% Canvas &amp; Terminal Basalt</span>
+          <span>• 25% Champagne Typography &amp; Metallic Greek Sigma</span>
+          <span>• 10% Liquid Copper Alpha Spire</span>
+          <span>• 5% Argon Plasma Isolation Cage</span>
+        </div>
+      </div>
+
+      <div class="color-grid">
+        <div class="color-card" onclick="copyToken('#11100E')">
+          <div class="color-swatch" style="background: #11100E; border: 1px solid rgba(244,241,234,0.1);">
+            <span class="color-hex">#11100E</span>
+          </div>
+          <div class="color-info">
+            <div class="color-name">Argon Void Canvas</div>
+            <div class="color-role">Deepest console &amp; trading viewport background</div>
+          </div>
+        </div>
+
+        <div class="color-card" onclick="copyToken('#181614')">
+          <div class="color-swatch" style="background: #181614;">
+            <span class="color-hex">#181614</span>
+          </div>
+          <div class="color-info">
+            <div class="color-name">Warm Basalt Panel</div>
+            <div class="color-role">Trading terminal modules &amp; execution cards</div>
+          </div>
+        </div>
+
+        <div class="color-card" onclick="copyToken('#E07A5F')">
+          <div class="color-swatch" style="background: #E07A5F;">
+            <span class="color-hex" style="color: #11100E; font-weight: 700;">#E07A5F</span>
+          </div>
+          <div class="color-info">
+            <div class="color-name">Liquid Copper</div>
+            <div class="color-role">Core spire energy, brand accent &amp; buy signals</div>
+          </div>
+        </div>
+
+        <div class="color-card" onclick="copyToken('#C85A32')">
+          <div class="color-swatch" style="background: #C85A32;">
+            <span class="color-hex" style="color: #FFFFFF; font-weight: 700;">#C85A32</span>
+          </div>
+          <div class="color-info">
+            <div class="color-name">Terracotta Deep</div>
+            <div class="color-role">Gradient baseline &amp; risk threshold indicators</div>
+          </div>
+        </div>
+
+        <div class="color-card" onclick="copyToken('#5E72E4')">
+          <div class="color-swatch" style="background: #5E72E4;">
+            <span class="color-hex" style="color: #FFFFFF; font-weight: 700;">#5E72E4</span>
+          </div>
+          <div class="color-info">
+            <div class="color-name">Argon Plasma Indigo</div>
+            <div class="color-role">Hexagonal risk cage, telemetry streams &amp; focus rings</div>
+          </div>
+        </div>
+
+        <div class="color-card" onclick="copyToken('#F4F1EA')">
+          <div class="color-swatch" style="background: #F4F1EA; color: #11100E;">
+            <span class="color-hex" style="color: #11100E;">#F4F1EA</span>
+          </div>
+          <div class="color-info">
+            <div class="color-name">Champagne Ivory</div>
+            <div class="color-role">Greek Sigma mark &amp; institutional typography</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TYPOGRAPHY SYSTEM -->
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-tag">05 // Typography Architecture</div>
+          <div class="section-title">Institutional Typefaces</div>
+        </div>
+      </div>
+      <div class="type-specimen">
+        <div class="type-row">
+          <span class="type-meta">Brand Display &amp; Headings — Plus Jakarta Sans (800 / 900)</span>
+          <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.03em;">
+            SIGMASPIRE INSTITUTIONAL EXECUTION
+          </div>
+          <div style="color: #A6A096; font-size: 13px;">Used for logo wordmark, hero headers, marketing decks, and primary interface section titles.</div>
+        </div>
+
+        <div class="type-row">
+          <span class="type-meta">Telemetry, Code &amp; Latency — JetBrains Mono (600 / 700)</span>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; letter-spacing: 0.18em; color: #E07A5F;">
+            INSTITUTIONAL ALGORITHMIC EXECUTION • IN &amp; US
+          </div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #10B981;">
+            LATENCY: &lt;850μs | BROKER_GATEWAY: NSE/BSE | RISK: PASS
+          </div>
+          <div style="color: #A6A096; font-size: 13px;">Used for brand sublines, live ticker feeds, order book depths, and risk parameter displays.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="toast" class="copy-toast">Copied to clipboard!</div>
+
+  <script>
+    function copyToken(val) {
+      navigator.clipboard.writeText(val);
+      const toast = document.getElementById('toast');
+      toast.innerText = 'Copied ' + val + ' to clipboard';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+  </script>
+</body>
+</html>

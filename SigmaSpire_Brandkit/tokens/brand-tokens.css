@@ -1,0 +1,46 @@
+/**
+ * SigmaSpire Institutional Design System Tokens
+ * Master Theme Variables - Version 2.0.0
+ */
+
+:root {
+  /* Brand Canvas: Argon Void & Warm Basalt */
+  --ss-bg-canvas: #11100E;
+  --ss-bg-panel: #181614;
+  --ss-bg-elevated: #271F24;
+  --ss-bg-gradient: radial-gradient(circle at 25% 50%, rgba(39, 31, 36, 0.9) 0%, #181614 55%, #11100E 100%);
+
+  /* Liquid Copper & Terracotta Spire */
+  --ss-copper-base: #E07A5F;
+  --ss-copper-dark: #C85A32;
+  --ss-copper-light: #F29E4C;
+  --ss-copper-gradient: linear-gradient(135deg, #C85A32 0%, #E07A5F 50%, #F29E4C 100%);
+
+  /* Argon Royal Indigo / Plasma */
+  --ss-plasma-base: #5E72E4;
+  --ss-plasma-light: #7C8FF8;
+  --ss-plasma-dark: #4054B2;
+  --ss-plasma-gradient: linear-gradient(135deg, #7C8FF8 0%, #5E72E4 100%);
+
+  /* Champagne Ivory Metallic */
+  --ss-ivory-primary: #F4F1EA;
+  --ss-ivory-metallic: #C2BCB0;
+  --ss-ivory-muted: #A6A096;
+  --ss-ivory-border: rgba(244, 241, 234, 0.12);
+  --ss-ivory-gradient: linear-gradient(135deg, #FFFFFF 0%, #F4F1EA 45%, #C2BCB0 80%, #F4F1EA 100%);
+
+  /* Semantic Financial Markets */
+  --ss-pnl-profit: #10B981;
+  --ss-pnl-loss: #EF4444;
+  --ss-alert-warning: #F59E0B;
+  --ss-telemetry-dim: #64748B;
+
+  /* Typography */
+  --ss-font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --ss-font-mono: 'JetBrains Mono', monospace;
+  --ss-font-body: 'Inter', -apple-system, sans-serif;
+
+  /* Specular Glow Filters */
+  --ss-glow-copper: 0 0 24px rgba(224, 122, 95, 0.35);
+  --ss-glow-plasma: 0 0 24px rgba(94, 114, 228, 0.40);
+}

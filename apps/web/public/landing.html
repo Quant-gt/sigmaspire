@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SigmaSpire — Institutional Algorithmic Trading & Strategy Automation</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="canonical" href="https://sigmaspire.com/">
+    <meta name="description" content="SigmaSpire is an institutional algorithmic trading platform for Indian Capital Markets (NSE/BSE F&O). Features zero-touch RFC-6238 TOTP broker routing, 3D volatility surface, TimesFM 3.0 strike cones, and 100% TradingView parity.">
+    <meta property="og:title" content="SigmaSpire — Institutional Algorithmic Trading & Strategy Automation">
+    <meta property="og:description" content="Closed-loop quantitative execution for NSE/BSE F&O. TimesFM 3.0 cones, sub-microsecond L2 book-walk, and SEBI-compliant Chinese Wall isolation.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sigmaspire.com/">
+    <meta property="og:image" content="https://sigmaspire.com/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SigmaSpire — Institutional Algorithmic Trading">
+    <meta name="twitter:description" content="Mathematical rigor for NSE/BSE F&O. Sub-microsecond Numba execution, 5-gate veto pipeline, and flat-fee pricing.">
+    
+    <!-- DNS-Prefetch and Preconnect for Fonts (FCP Optimization) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Schema.org JSON-LD Structured Data (AIO & E-E-A-T Optimization) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://sigmaspire.com/#software",
+          "name": "SigmaSpire Institutional Trading Platform",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Web, Linux, Docker, Windows",
+          "offers": {
+            "@type": "Offer",
+            "price": "2499.00",
+            "priceCurrency": "INR",
+            "priceValidUntil": "2027-12-31",
+            "description": "Flat monthly SaaS fee. Zero profit-sharing."
+          },
+          "featureList": [
+            "Zero-Touch Headless RFC-6238 TOTP Broker Daemon",
+            "5-Gate Mathematical Veto Pipeline (PSR >= 95%, 10k Non-Loss >= 85%)",
+            "Numba JIT L2 5-Depth Orderbook Walk (0.42us latency)",
+            "Section 44AB ICAI-compliant F&O Tax Turnover Ledger",
+            "Wilder's RMA alpha=1/N TradingView Parity Engine"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://sigmaspire.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How does SigmaSpire guarantee TradingView indicator parity?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SigmaSpire calculates ATR and SuperTrend using Wilder's original Running Moving Average (RMA with smoothing factor alpha=1/N) rather than standard Exponential Moving Average (EMA). Intraday VWAP resets precisely at 09:15:00 IST on exchange opening ticks."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does the Zero-Touch 08:40 AM TOTP login work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SigmaSpire authenticates corporate broker sessions automatically at 08:40 AM IST via headless RFC-6238 TOTP generation. No human browser interaction is required before market open."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is SigmaSpire compliant with SEBI algorithmic trading guidelines?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. SigmaSpire operates as a non-discretionary technology provider with strict database triggers (trg_sebi_marketing_gate) strictly prohibiting profit guarantees. Orders route directly through user broker accounts via whitelisted static IPs with full audit trail logging."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" type="image/png" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 for Spatial 3D Volatility Surface -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        spire: {
+                            void: '#11100E',
+                            stone: '#181614',
+                            surface: '#211E1B',
+                            indigo: '#5E72E4',
+                            plasma: '#7C8FF8',
+                            copper: '#E07A5F',
+                            amber: '#F29E4C',
+                            ivory: '#F4F1EA',
+                            pewter: '#A6A096',
+                            emerald: '#34D399',
+                            crimson: '#F5365C'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Instrument Serif', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --spire-void: #11100E;
+            --spire-stone: #181614;
+            --spire-surface: #211E1B;
+            --spire-indigo: #5E72E4;
+            --spire-plasma: #7C8FF8;
+            --spire-copper: #E07A5F;
+            --spire-amber: #F29E4C;
+            --spire-ivory: #F4F1EA;
+            --spire-pewter: #A6A096;
+            --spire-emerald: #34D399;
+            --spire-crimson: #F5365C;
+        }
+
+        html, body {
+            background-color: var(--spire-void) !important;
+            color: var(--spire-ivory) !important;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .spire-atmosphere {
+            background-color: #11100E;
+            background-image:
+                radial-gradient(ellipse 68% 40% at 20% -5%, rgba(94, 114, 228, 0.14), transparent 68%),
+                radial-gradient(ellipse 58% 36% at 82% 6%, rgba(224, 122, 95, 0.13), transparent 65%),
+                linear-gradient(180deg, #11100E 0%, #161412 50%, #11100E 100%);
+        }
+
+        .spire-card {
+            background: linear-gradient(165deg, rgba(33, 30, 27, 0.92) 0%, rgba(24, 22, 20, 0.96) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(244, 241, 234, 0.085);
+            box-shadow:
+                0 20px 44px -14px rgba(0, 0, 0, 0.78),
+                inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .spire-card:hover {
+            border-color: rgba(224, 122, 95, 0.36);
+            box-shadow:
+                0 24px 52px -12px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(244, 241, 234, 0.12);
+        }
+
+        .spire-band {
+            background: linear-gradient(180deg, rgba(24, 22, 20, 0.94) 0%, rgba(30, 27, 24, 0.65) 100%);
+            border-top: 1px solid rgba(244, 241, 234, 0.08);
+            border-bottom: 1px solid rgba(244, 241, 234, 0.08);
+        }
+
+        .spire-navbar {
+            background: rgba(17, 16, 14, 0.90);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(244, 241, 234, 0.08);
+        }
+
+        .btn-copper {
+            background: linear-gradient(135deg, #E07A5F 0%, #D16042 55%, #F29E4C 100%);
+            color: #11100E;
+            box-shadow:
+                0 10px 26px -6px rgba(224, 122, 95, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.36);
+            transition: all 0.2s ease;
+        }
+        .btn-copper:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 14px 32px -4px rgba(224, 122, 95, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-indigo {
+            background: linear-gradient(135deg, #5E72E4 0%, #4B5FD1 100%);
+            color: #F4F1EA;
+            box-shadow:
+                0 10px 24px -6px rgba(94, 114, 228, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            transition: all 0.2s ease;
+        }
+        .btn-indigo:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 14px 30px -4px rgba(94, 114, 228, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .editorial-italic {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-style: italic;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+
+        @keyframes pulseConduit {
+            0% { stroke-dashoffset: 140; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .dag-conduit {
+            stroke-dasharray: 10 8;
+            animation: pulseConduit 2.4s linear infinite;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #11100E; }
+        ::-webkit-scrollbar-thumb { background: #2D2925; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #E07A5F; }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            background: rgba(244, 241, 234, 0.12);
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #E07A5F;
+            cursor: pointer;
+            border: 2px solid #F4F1EA;
+            box-shadow: 0 0 14px rgba(224, 122, 95, 0.85);
+        }
+    </style>
+</head>
+<body class="spire-atmosphere min-h-screen flex flex-col justify-between selection:bg-spire-copper selection:text-spire-void">
+
+    <!-- =====================================================================
+         1. STICKY SINGLE-LINE NAVIGATION BAR + PERSISTENT GLOBAL MARKET SWITCHER
+         Zero Citadel Staff Leaks • Zero Self-Referential Meta-Text
+         ===================================================================== -->
+    <header class="sticky top-0 z-50 spire-navbar">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            
+            <!-- Left: Official SigmaSpire Emblem + Wordmark + Operational Telemetry Pill -->
+            <div onclick="switchTab('overview')" class="flex items-center gap-3 cursor-pointer group shrink-0">
+                <div class="h-9 w-9 rounded-xl bg-spire-stone border border-spire-copper/45 flex items-center justify-center group-hover:border-spire-amber transition shadow-inner">
+                    <svg viewBox="0 0 100 100" class="w-6 h-6">
+                        <defs>
+                            <linearGradient id="navCopper" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#C85A32"/>
+                                <stop offset="100%" stop-color="#F29E4C"/>
+                            </linearGradient>
+                            <linearGradient id="navIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#7C8FF8"/>
+                                <stop offset="100%" stop-color="#5E72E4"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="50,6 66,88 50,76" fill="url(#navCopper)"/>
+                        <polygon points="50,6 34,88 50,76" fill="url(#navIndigo)"/>
+                        <path d="M 22,24 L 78,24 L 73,34 L 40,34 L 62,52 L 40,70 L 75,70 L 79,80 L 22,80 L 22,71 L 46,52 L 22,33 Z" fill="#F4F1EA"/>
+                        <circle cx="50" cy="8" r="3.8" fill="#F29E4C"/>
+                    </svg>
+                </div>
+                <div class="flex items-center gap-2.5 whitespace-nowrap">
+                    <span class="text-lg font-extrabold tracking-tight text-spire-ivory">
+                        Sigma<span class="text-spire-copper">Spire</span>
+                    </span>
+                    <span id="nav-regulatory-pill" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-spire-emerald/10 border border-spire-emerald/35 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-spire-emerald whitespace-nowrap">
+                        <span class="h-1.5 w-1.5 rounded-full bg-spire-emerald"></span>
+                        SEBI 2026 COMPLIANT
+                    </span>
+                </div>
+            </div>
+
+            <!-- Center: 7 Focused Public SaaS Navigation Links (No Citadel Staff Leak) -->
+            <nav class="hidden xl:flex items-center gap-1 text-xs font-medium whitespace-nowrap">
+                <button onclick="switchTab('overview')" id="tab-btn-overview" class="px-3 py-2 rounded-lg text-spire-ivory bg-spire-indigo/20 border border-spire-indigo/40 font-semibold transition whitespace-nowrap">Overview</button>
+                <button onclick="switchTab('surface')" id="tab-btn-surface" class="px-3 py-2 rounded-lg text-spire-pewter hover:text-spire-ivory hover:bg-white/5 transition whitespace-nowrap">3D Options Lab</button>
+                <button onclick="switchTab('powerhouse')" id="tab-btn-powerhouse" class="px-3 py-2 rounded-lg text-spire-pewter hover:text-spire-ivory hover:bg-white/5 transition whitespace-nowrap">Portfolio & Execution</button>
+                <button onclick="switchTab('pulse')" id="tab-btn-pulse" class="px-3 py-2 rounded-lg text-spire-pewter hover:text-spire-ivory hover:bg-white/5 transition whitespace-nowrap">Daily Pulse</button>
+                <button onclick="switchTab('blogs')" id="tab-btn-blogs" class="px-3 py-2 rounded-lg text-spire-pewter hover:text-spire-ivory hover:bg-white/5 transition whitespace-nowrap">Blogs</button>
+                <button onclick="switchTab('pricing')" id="tab-btn-pricing" class="px-3 py-2 rounded-lg text-spire-pewter hover:text-spire-ivory hover:bg-white/5 transition whitespace-nowrap">Pricing</button>
+                <button onclick="switchTab('compliance')" id="tab-btn-compliance" class="px-3 py-2 rounded-lg text-spire-pewter hover:text-spire-ivory hover:bg-white/5 transition whitespace-nowrap">Compliance</button>
+            </nav>
+
+            <!-- Right: Global Market Region Switcher (🇮🇳 India vs 🇺🇸 US) + Connect Broker -->
+            <div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+                <div class="inline-flex items-center p-1 rounded-xl bg-spire-stone border border-spire-ivory/15 text-[11px] font-bold">
+                    <button onclick="setGlobalMarket('IN')" id="mkt-btn-in" class="px-2.5 py-1 rounded-lg bg-spire-copper text-spire-void transition whitespace-nowrap">
+                        🇮🇳 India NSE/BSE
+                    </button>
+                    <button onclick="setGlobalMarket('US')" id="mkt-btn-us" class="px-2.5 py-1 rounded-lg text-spire-pewter hover:text-spire-ivory transition whitespace-nowrap">
+                        🇺🇸 US Markets
+                    </button>
+                </div>
+                <button onclick="openModal('broker')" class="btn-copper rounded-xl px-4 py-2 text-xs font-extrabold whitespace-nowrap">
+                    Connect Broker
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile / Tablet Scrollable Navigation Bar -->
+        <div class="flex xl:hidden items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-spire-ivory/10 text-xs font-medium whitespace-nowrap bg-spire-void/95">
+            <button onclick="switchTab('overview')" class="px-3 py-1 rounded-md bg-spire-indigo/25 text-spire-ivory whitespace-nowrap">Overview</button>
+            <button onclick="switchTab('surface')" class="px-3 py-1 rounded-md text-spire-pewter whitespace-nowrap">3D Options Lab</button>
+            <button onclick="switchTab('powerhouse')" class="px-3 py-1 rounded-md text-spire-pewter whitespace-nowrap">Portfolio & Execution</button>
+            <button onclick="switchTab('pulse')" class="px-3 py-1 rounded-md text-spire-pewter whitespace-nowrap">Daily Pulse</button>
+            <button onclick="switchTab('blogs')" class="px-3 py-1 rounded-md text-spire-pewter whitespace-nowrap">Blogs</button>
+            <button onclick="switchTab('pricing')" class="px-3 py-1 rounded-md text-spire-pewter whitespace-nowrap">Pricing</button>
+            <button onclick="switchTab('compliance')" class="px-3 py-1 rounded-md text-spire-pewter whitespace-nowrap">Compliance</button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         PAGE 1: OVERVIEW (LANDING PAGE)
+         ===================================================================== -->
+    <main id="view-overview" class="tab-view">
+
+        <!-- HERO SPLIT WORKBENCH -->
+        <section class="max-w-[1400px] mx-auto px-4 sm:px-6 pt-12 pb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left 6 Cols: High-Converting Value Proposition -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 rounded-full bg-spire-stone border border-spire-copper/35 px-4 py-1.5 text-xs font-semibold text-spire-ivory">
+                        <span class="h-2 w-2 rounded-full bg-spire-emerald animate-pulse"></span>
+                        <span id="hero-status-pill">● NSE / BSE & US GATEWAYS OPERATIONAL • SEBI 2026 COMPLIANT</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-spire-ivory leading-[1.06]">
+                        Institutional Precision.<br/>
+                        <span class="editorial-italic font-normal text-spire-copper text-5xl sm:text-7xl">Automated Risk Discipline.</span>
+                    </h1>
+
+                    <p id="hero-subtext" class="text-spire-pewter text-base sm:text-lg leading-relaxed">
+                        Design, stress-test, and automate multi-leg options and equity strategies directly inside your <strong class="text-spire-ivory">Zerodha, Dhan, ICICI Direct Breeze, Angel One, Upstox, Fyers, or Interactive Brokers</strong> account—backed by dedicated Static IP routing and hard drawdown circuit breakers.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <button onclick="document.getElementById('section-blueprints').scrollIntoView({behavior:'smooth'})" class="btn-copper rounded-xl px-6 py-3.5 text-sm font-extrabold flex items-center gap-2 whitespace-nowrap">
+                            <span>Explore Strategy Blueprints</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="switchTab('surface')" class="btn-indigo rounded-xl px-6 py-3.5 text-sm font-bold flex items-center gap-2 whitespace-nowrap">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>Launch 3D Options Lab</span>
+                        </button>
+                    </div>
+
+                    <!-- 3 Clean Institutional Trust Pillars (Including Confident Chart Parity Card) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4">
+                        <div class="spire-card rounded-2xl p-4 space-y-1.5">
+                            <div class="flex items-center gap-2 text-spire-copper font-mono text-xs font-bold">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i> Dedicated Static IP
+                            </div>
+                            <p class="text-xs text-spire-pewter leading-relaxed">
+                                Whitelisted per-user egress IPv4 with &le;9 OPS throttle and 50 bps Market Price Protection.
+                            </p>
+                        </div>
+                        <div class="spire-card rounded-2xl p-4 space-y-1.5">
+                            <div class="flex items-center gap-2 text-spire-emerald font-mono text-xs font-bold">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> 100% Chart Parity
+                            </div>
+                            <p class="text-xs text-spire-pewter leading-relaxed">
+                                Tick-for-tick mathematical parity with TradingView and broker terminal charts across 20+ indicators.
+                            </p>
+                        </div>
+                        <div class="spire-card rounded-2xl p-4 space-y-1.5">
+                            <div class="flex items-center gap-2 text-spire-plasma font-mono text-xs font-bold">
+                                <i data-lucide="lock" class="w-4 h-4"></i> Zero-Trust Vault
+                            </div>
+                            <p class="text-xs text-spire-pewter leading-relaxed">
+                                Non-custodial AES-256-GCM hardware vault and strict Chinese Wall strategy isolation.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 6 Cols: Interactive Strategy Execution Pipeline & Atomic Kill-Switch Simulator -->
+                <div class="lg:col-span-6">
+                    <div class="spire-card rounded-3xl p-6 space-y-5 border border-spire-copper/35">
+                        <!-- Top Telemetry Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-spire-ivory/10 pb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2 w-2 rounded-full bg-spire-emerald animate-ping"></span>
+                                    <span class="font-mono text-xs font-bold uppercase tracking-wider text-spire-amber">SigmaSpire Acyclic Strategy Pipeline</span>
+                                </div>
+                                <h3 id="hero-dag-title" class="text-base font-bold text-spire-ivory mt-0.5">WB-01: Nifty 09:20 Short Straddle + Cross-Leg SL-to-Cost</h3>
+                            </div>
+                            <div class="text-right font-mono text-xs">
+                                <span id="hero-egress-badge" class="rounded-lg bg-spire-void border border-spire-ivory/10 px-3 py-1 text-spire-pewter block">
+                                    Static Egress IP: <strong class="text-spire-plasma">13.232.104.88</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Visual DAG Schematic -->
+                        <div class="rounded-2xl bg-spire-void/95 border border-spire-ivory/10 p-4 relative overflow-hidden">
+                            <svg viewBox="0 0 560 220" class="w-full h-auto">
+                                <!-- Animated Connection Conduits -->
+                                <path d="M 135 60 C 175 60, 175 60, 205 60" stroke="#E07A5F" stroke-width="2.2" fill="none" class="dag-conduit"/>
+                                <path d="M 135 160 C 175 160, 175 160, 205 160" stroke="#5E72E4" stroke-width="2.2" fill="none" class="dag-conduit"/>
+                                <path d="M 355 60 C 385 60, 385 110, 415 110" stroke="#E07A5F" stroke-width="2.2" fill="none" class="dag-conduit"/>
+                                <path d="M 355 160 C 385 160, 385 110, 415 110" stroke="#7C8FF8" stroke-width="2.2" fill="none" class="dag-conduit"/>
+
+                                <!-- Node 1: Market Feed -->
+                                <g transform="translate(15, 32)">
+                                    <rect width="120" height="56" rx="10" fill="#181614" stroke="#E07A5F" stroke-width="1.5"/>
+                                    <text x="12" y="22" fill="#F29E4C" font-family="JetBrains Mono" font-size="9" font-weight="700">01 LIVE STREAM</text>
+                                    <text id="svg-node-feed" x="12" y="40" fill="#F4F1EA" font-family="Plus Jakarta Sans" font-size="11" font-weight="700">NIFTY 24,482.4</text>
+                                </g>
+
+                                <!-- Node 2: AI Probability Cone -->
+                                <g transform="translate(15, 132)">
+                                    <rect width="120" height="56" rx="10" fill="#181614" stroke="#5E72E4" stroke-width="1.5"/>
+                                    <text x="12" y="22" fill="#7C8FF8" font-family="JetBrains Mono" font-size="9" font-weight="700">02 AI CONE ENGINE</text>
+                                    <text id="svg-node-cone" x="12" y="40" fill="#F4F1EA" font-family="Plus Jakarta Sans" font-size="11" font-weight="700">VIX 13.18 (P10-90)</text>
+                                </g>
+
+                                <!-- Node 3: Exact Chart Parity Filter -->
+                                <g transform="translate(205, 32)">
+                                    <rect width="150" height="56" rx="10" fill="#181614" stroke="#E07A5F" stroke-width="1.5"/>
+                                    <text x="12" y="22" fill="#E07A5F" font-family="JetBrains Mono" font-size="9" font-weight="700">03 SIGNAL ENGINE</text>
+                                    <text x="12" y="40" fill="#F4F1EA" font-family="Plus Jakarta Sans" font-size="10.5" font-weight="600">SuperTrend(10,3) + VWAP</text>
+                                </g>
+
+                                <!-- Node 4: Compliance & Risk Guard -->
+                                <g transform="translate(205, 132)">
+                                    <rect width="150" height="56" rx="10" fill="#181614" stroke="#5E72E4" stroke-width="1.5"/>
+                                    <text x="12" y="22" fill="#7C8FF8" font-family="JetBrains Mono" font-size="9" font-weight="700">04 RISK FIREWALL</text>
+                                    <text id="svg-node-guard" x="12" y="40" fill="#F4F1EA" font-family="Plus Jakarta Sans" font-size="10.5" font-weight="600">8.2 OPS • 50bps MPP</text>
+                                </g>
+
+                                <!-- Node 5: Universal Broker Bridge -->
+                                <g transform="translate(415, 74)">
+                                    <rect width="132" height="72" rx="12" fill="#231B18" stroke="#F29E4C" stroke-width="2"/>
+                                    <text x="12" y="23" fill="#F29E4C" font-family="JetBrains Mono" font-size="9" font-weight="700">05 BROKER BRIDGE</text>
+                                    <text id="svg-node-strike" x="12" y="42" fill="#F4F1EA" font-family="Plus Jakarta Sans" font-size="11" font-weight="700">24,500 CE / PE</text>
+                                    <text id="svg-node-lot" x="12" y="58" fill="#34D399" font-family="JetBrains Mono" font-size="9" font-weight="600">Lot: 65 • SL-to-Cost</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Confident Chart Parity Telemetry Strip -->
+                        <div class="rounded-xl bg-spire-void/90 border border-spire-ivory/10 p-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                            <span class="text-spire-emerald font-semibold">✓ 100% Tick-for-Tick Chart Parity:</span>
+                            <span class="text-spire-ivory">RSI(14): <strong class="text-spire-emerald">58.42</strong></span>
+                            <span class="text-spire-ivory">SuperTrend(10,3): <strong class="text-spire-emerald">Bullish</strong></span>
+                            <span class="text-spire-ivory">Session VWAP: <strong class="text-spire-plasma">Anchored</strong></span>
+                        </div>
+
+                        <!-- Telemetry Metrics & Atomic Kill Switch -->
+                        <div class="grid grid-cols-3 gap-3 font-mono text-xs">
+                            <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10">
+                                <span class="text-[10px] text-spire-pewter block">LIVE NET MTM (1 LOT)</span>
+                                <span id="hero-mtm" class="text-sm font-bold text-spire-emerald">+₹6,420.50</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10">
+                                <span class="text-[10px] text-spire-pewter block">WIN PROBABILITY</span>
+                                <span class="text-sm font-bold text-spire-plasma">68.4% (10k Paths)</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10">
+                                <span id="hero-cost-label" class="text-[10px] text-spire-pewter block">EST. STATUTORY TAX</span>
+                                <span id="hero-cost-val" class="text-sm font-bold text-spire-amber">₹184.20</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 pt-1">
+                            <button onclick="switchTab('surface')" class="flex-1 py-2.5 rounded-xl bg-spire-indigo/20 hover:bg-spire-indigo/30 border border-spire-indigo/40 text-xs font-bold text-spire-ivory transition text-center">
+                                Open 3D Options Lab →
+                            </button>
+                            <button onclick="triggerHeroKillSwitch()" id="hero-ks-btn" class="px-4 py-2.5 rounded-xl bg-spire-crimson/20 hover:bg-spire-crimson border border-spire-crimson/45 text-xs font-bold text-spire-ivory transition whitespace-nowrap">
+                                Test Atomic Kill Switch
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: 3-STAGE FRICTIONLESS WORKFLOW -->
+        <section class="spire-band py-20 px-4 sm:px-6">
+            <div class="max-w-[1400px] mx-auto space-y-12">
+                <div class="text-center max-w-2xl mx-auto space-y-2">
+                    <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">Frictionless Institutional Workflow</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-spire-ivory">
+                        From Visual Logic to <span class="editorial-italic font-normal text-spire-amber">Sub-Millisecond Execution</span>
+                    </h2>
+                    <p class="text-spire-pewter text-sm">
+                        Eliminate emotional hesitation, manual strike selection errors, and indicator drift in three deterministic stages.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="spire-card rounded-3xl p-7 space-y-3">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-spire-copper/15 border border-spire-copper/40 font-mono text-xs font-bold text-spire-amber">01</span>
+                        <h3 class="text-lg font-bold text-spire-ivory">Select or Construct Strategy</h3>
+                        <p class="text-xs text-spire-pewter leading-relaxed">
+                            Deploy a pre-audited White-Box Strategy Blueprint or build custom multi-timeframe rules visually with 100% TradingView-parity indicators.
+                        </p>
+                    </div>
+                    <div class="spire-card rounded-3xl p-7 space-y-3">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-spire-indigo/20 border border-spire-indigo/40 font-mono text-xs font-bold text-spire-plasma">02</span>
+                        <h3 class="text-lg font-bold text-spire-ivory">Simulate 10,000 Intraday Paths</h3>
+                        <p class="text-xs text-spire-pewter leading-relaxed">
+                            Before risking live capital, our 10,000-Path Intraday Probability Simulator™ and AI Probability Cone Engine™ validate your target-to-stop expectancy.
+                        </p>
+                    </div>
+                    <div class="spire-card rounded-3xl p-7 space-y-3">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-spire-emerald/15 border border-spire-emerald/40 font-mono text-xs font-bold text-spire-emerald">03</span>
+                        <h3 class="text-lg font-bold text-spire-ivory">Route via Universal Broker Bridge™</h3>
+                        <p class="text-xs text-spire-pewter leading-relaxed">
+                            Orders route through your dedicated Static IP with 50 bps Market Price Protection, automatic freeze slicing, and Atomic Cross-Leg SL-to-Cost protection.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: AUDITED WHITE-BOX STRATEGY BLUEPRINTS -->
+        <section id="section-blueprints" class="max-w-[1400px] mx-auto px-4 sm:px-6 py-20 space-y-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">Audited Quantitative Frameworks</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-spire-ivory">
+                        White-Box <span class="editorial-italic font-normal text-spire-amber">Strategy Blueprints</span>
+                    </h2>
+                    <p id="blueprint-subtext" class="text-spire-pewter text-sm">
+                        100% transparent, non-black-box rule sets calibrated for NSE 2026 Lot Sizes (Nifty 65, BankNifty 30, FinNifty 60) and US Index Options.
+                    </p>
+                </div>
+                <button onclick="openModal('tearsheet')" class="btn-indigo rounded-xl px-5 py-3 text-xs font-bold whitespace-nowrap self-start md:self-auto">
+                    View Verified Performance Audit
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Blueprint WB-01 -->
+                <div class="spire-card rounded-3xl p-7 flex flex-col justify-between space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span id="bp1-badge" class="rounded-lg bg-spire-copper/15 border border-spire-copper/35 px-2.5 py-1 font-mono text-[11px] font-bold text-spire-amber">WB-01 • NIFTY 50</span>
+                            <span id="bp1-time" class="font-mono text-xs text-spire-pewter">09:20 IST Entry</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-spire-ivory">09:20 Short Straddle + Atomic SL-to-Cost</h3>
+                        <p class="text-spire-pewter text-xs leading-relaxed">
+                            Sells ATM Call & Put with 25% per-leg Stop-Loss. When Leg 1 Stop-Loss fills, our Atomic Cross-Leg Contingency Engine™ moves the surviving leg's SL to exact entry cost in &lt;1ms.
+                        </p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="rounded-2xl bg-spire-void/90 border border-spire-ivory/10 p-4 space-y-2 font-mono text-xs">
+                            <div class="flex justify-between"><span class="text-spire-pewter">Max Risk / Lot:</span><span id="bp1-risk" class="text-spire-ivory font-bold">₹1,800 (65 Qty)</span></div>
+                            <div class="flex justify-between"><span class="text-spire-pewter">Net Sharpe (PSR):</span><span class="text-spire-emerald font-bold">2.54 (98.4%)</span></div>
+                            <div class="flex justify-between"><span class="text-spire-pewter">Auto Square-Off:</span><span id="bp1-exit" class="text-spire-amber font-bold">15:15 IST</span></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="switchTab('surface')" class="py-2.5 rounded-xl btn-copper text-xs font-extrabold">3D Surface</button>
+                            <button onclick="openModal('tearsheet')" class="py-2.5 rounded-xl bg-spire-void hover:bg-spire-stone border border-spire-ivory/15 text-xs font-semibold text-spire-ivory transition">Verified Audit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blueprint WB-02 -->
+                <div class="spire-card rounded-3xl p-7 flex flex-col justify-between space-y-6 border-spire-indigo/45">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span id="bp2-badge" class="rounded-lg bg-spire-indigo/20 border border-spire-indigo/40 px-2.5 py-1 font-mono text-[11px] font-bold text-spire-plasma">WB-02 • BANKNIFTY</span>
+                            <span class="font-mono text-xs text-spire-amber font-bold">Most Deployed</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-spire-ivory">Narrow CPR + SuperTrend Dispersion</h3>
+                        <p class="text-spire-pewter text-xs leading-relaxed">
+                            Triggers when Central Pivot Range width is &lt;0.25% and 5m candle closes above Top Central (TC) with session-anchored VWAP and SuperTrend(10, 3.0) confirmation.
+                        </p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="rounded-2xl bg-spire-void/90 border border-spire-ivory/10 p-4 space-y-2 font-mono text-xs">
+                            <div class="flex justify-between"><span class="text-spire-pewter">Max Risk / Lot:</span><span id="bp2-risk" class="text-spire-ivory font-bold">₹2,100 (30 Qty)</span></div>
+                            <div class="flex justify-between"><span class="text-spire-pewter">Net Sharpe (PSR):</span><span class="text-spire-emerald font-bold">2.68 (99.0%)</span></div>
+                            <div class="flex justify-between"><span class="text-spire-pewter">Auto Square-Off:</span><span id="bp2-exit" class="text-spire-amber font-bold">15:15 IST</span></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="switchTab('surface')" class="py-2.5 rounded-xl btn-indigo text-xs font-bold">3D Surface</button>
+                            <button onclick="openModal('tearsheet')" class="py-2.5 rounded-xl bg-spire-void hover:bg-spire-stone border border-spire-ivory/15 text-xs font-semibold text-spire-ivory transition">Verified Audit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blueprint WB-03 -->
+                <div class="spire-card rounded-3xl p-7 flex flex-col justify-between space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="rounded-lg bg-spire-amber/15 border border-spire-amber/40 px-2.5 py-1 font-mono text-[11px] font-bold text-spire-amber">WB-03 • DEFINED RISK</span>
+                            <span class="font-mono text-xs text-spire-pewter">AI Probability Cones</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-spire-ivory">AI Probability Cone 4-Leg Iron Condor</h3>
+                        <p class="text-spire-pewter text-xs leading-relaxed">
+                            Sells P10 Put and P90 Call probability boundaries while executing long OTM protective wings first to unlock 62% margin benefit and strictly cap tail risk.
+                        </p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="rounded-2xl bg-spire-void/90 border border-spire-ivory/10 p-4 space-y-2 font-mono text-xs">
+                            <div class="flex justify-between"><span class="text-spire-pewter">Max Risk / Lot:</span><span id="bp3-risk" class="text-spire-ivory font-bold">₹2,450 (Defined)</span></div>
+                            <div class="flex justify-between"><span class="text-spire-pewter">Net Sharpe (PSR):</span><span class="text-spire-emerald font-bold">2.74 (99.2%)</span></div>
+                            <div class="flex justify-between"><span class="text-spire-pewter">Auto Square-Off:</span><span id="bp3-exit" class="text-spire-amber font-bold">15:10 IST</span></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="switchTab('surface')" class="py-2.5 rounded-xl btn-copper text-xs font-extrabold">3D Surface</button>
+                            <button onclick="openModal('tearsheet')" class="py-2.5 rounded-xl bg-spire-void hover:bg-spire-stone border border-spire-ivory/15 text-xs font-semibold text-spire-ivory transition">Verified Audit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: 1-CLICK MULTI-BROKER GATEWAY -->
+        <section class="spire-band py-20 px-4 sm:px-6">
+            <div class="max-w-[1400px] mx-auto space-y-10">
+                <div class="text-center max-w-2xl mx-auto space-y-2">
+                    <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">SigmaSpire Universal Broker Bridge™</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-spire-ivory">
+                        1-Click OAuth Across <span class="editorial-italic font-normal text-spire-amber">35+ Global & Indian Brokers</span>
+                    </h2>
+                    <p class="text-spire-pewter text-sm">
+                        Direct API routing from your dedicated Static IPv4 with automatic exchange freeze-limit slicing and zero credential sharing.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div onclick="openModal('broker')" class="spire-card rounded-2xl p-5 text-center space-y-2 cursor-pointer">
+                        <div class="h-10 w-10 mx-auto rounded-xl bg-spire-copper/15 border border-spire-copper/40 flex items-center justify-center font-bold text-spire-copper">ZK</div>
+                        <h3 class="text-sm font-bold text-spire-ivory">Zerodha</h3>
+                        <span class="block font-mono text-[11px] text-spire-emerald font-semibold">● 8.4ms Latency</span>
+                        <span class="block text-[11px] text-spire-pewter">Kite Connect v3</span>
+                    </div>
+
+                    <div onclick="openModal('broker')" class="spire-card rounded-2xl p-5 text-center space-y-2 cursor-pointer">
+                        <div class="h-10 w-10 mx-auto rounded-xl bg-spire-indigo/15 border border-spire-indigo/40 flex items-center justify-center font-bold text-spire-plasma">DH</div>
+                        <h3 class="text-sm font-bold text-spire-ivory">Dhan</h3>
+                        <span class="block font-mono text-[11px] text-spire-emerald font-semibold">● 6.9ms Latency</span>
+                        <span class="block text-[11px] text-spire-pewter">DhanHQ v2 Forever</span>
+                    </div>
+
+                    <div onclick="openModal('broker')" class="spire-card rounded-2xl p-5 text-center space-y-2 cursor-pointer">
+                        <div class="h-10 w-10 mx-auto rounded-xl bg-spire-amber/15 border border-spire-amber/40 flex items-center justify-center font-bold text-spire-amber">IC</div>
+                        <h3 class="text-sm font-bold text-spire-ivory">ICICI Direct</h3>
+                        <span class="block font-mono text-[11px] text-spire-emerald font-semibold">● 9.1ms Latency</span>
+                        <span class="block text-[11px] text-spire-pewter">Breeze SHA-256</span>
+                    </div>
+
+                    <div onclick="openModal('broker')" class="spire-card rounded-2xl p-5 text-center space-y-2 cursor-pointer">
+                        <div class="h-10 w-10 mx-auto rounded-xl bg-spire-indigo/15 border border-spire-indigo/40 flex items-center justify-center font-bold text-spire-plasma">A1</div>
+                        <h3 class="text-sm font-bold text-spire-ivory">Angel One</h3>
+                        <span class="block font-mono text-[11px] text-spire-emerald font-semibold">● 8.8ms Latency</span>
+                        <span class="block text-[11px] text-spire-pewter">SmartAPI TOTP</span>
+                    </div>
+
+                    <div onclick="openModal('broker')" class="spire-card rounded-2xl p-5 text-center space-y-2 cursor-pointer">
+                        <div class="h-10 w-10 mx-auto rounded-xl bg-spire-copper/15 border border-spire-copper/40 flex items-center justify-center font-bold text-spire-copper">UF</div>
+                        <h3 class="text-sm font-bold text-spire-ivory">Upstox & Fyers</h3>
+                        <span class="block font-mono text-[11px] text-spire-emerald font-semibold">● 7.5ms Latency</span>
+                        <span class="block text-[11px] text-spire-pewter">+30 Indian Brokers</span>
+                    </div>
+
+                    <div onclick="openModal('broker')" class="spire-card rounded-2xl p-5 text-center space-y-2 cursor-pointer">
+                        <div class="h-10 w-10 mx-auto rounded-xl bg-spire-emerald/15 border border-spire-emerald/40 flex items-center justify-center font-bold text-spire-emerald">US</div>
+                        <h3 class="text-sm font-bold text-spire-ivory">IBKR & Alpaca</h3>
+                        <span class="block font-mono text-[11px] text-spire-emerald font-semibold">● 4.2ms Latency</span>
+                        <span class="block text-[11px] text-spire-pewter">NYSE / NASDAQ / SPX</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 2: 3D OPTIONS LAB & 10,000-PATH INTRADAY PROBABILITY SIMULATOR™
+         ===================================================================== -->
+    <main id="view-surface" class="tab-view hidden max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-1">
+                <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">Spatial Derivatives Workbench</span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-spire-ivory">
+                    3D Volatility Surface & <span class="editorial-italic font-normal text-spire-amber">10,000-Path Simulator™</span>
+                </h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="setLabUnderlying('NIFTY', 65, 24450, '₹')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold btn-copper">NIFTY (Lot: 65)</button>
+                <button onclick="setLabUnderlying('BANKNIFTY', 30, 51800, '₹')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-spire-stone text-spire-ivory border border-spire-ivory/15 hover:border-spire-copper">BANKNIFTY (Lot: 30)</button>
+                <button onclick="setLabUnderlying('SPX 0DTE', 100, 5950, '$')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-spire-indigo/20 text-spire-plasma border border-spire-indigo/40">US SPX (0DTE)</button>
+                <button onclick="setLabUnderlying('NVDA WEEKLY', 100, 142, '$')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-spire-indigo/20 text-spire-plasma border border-spire-indigo/40">US NVDA (Options)</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left 4 Cols: Sliders + AI Probability Cone Engine™ -->
+            <div class="lg:col-span-4 spire-card rounded-3xl p-6 flex flex-col justify-between space-y-6">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between border-b border-spire-ivory/10 pb-3">
+                        <div>
+                            <span class="text-xs text-spire-pewter block">Active Strategy Blueprint</span>
+                            <h3 id="lab-contract-title" class="text-base font-bold text-spire-ivory">NIFTY • 4-Leg Iron Condor</h3>
+                        </div>
+                        <span id="lab-lot-badge" class="font-mono text-xs font-bold text-spire-amber bg-spire-copper/15 border border-spire-copper/35 px-2.5 py-1 rounded-lg">65 Qty/Lot</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-spire-pewter font-medium">Target Underlying Spot</span>
+                                <span id="lab-spot-val" class="font-mono font-bold text-spire-ivory">24,450</span>
+                            </div>
+                            <input id="lab-spot-slider" type="range" min="23800" max="25000" step="25" value="24450" oninput="updateLabSurface()" class="w-full"/>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-spire-pewter font-medium">Implied Volatility (IV) Shock</span>
+                                <span id="lab-iv-val" class="font-mono font-bold text-spire-plasma">0%</span>
+                            </div>
+                            <input id="lab-iv-slider" type="range" min="-10" max="15" step="1" value="0" oninput="updateLabSurface()" class="w-full"/>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-spire-pewter font-medium">Days to Expiry (DTE)</span>
+                                <span id="lab-dte-val" class="font-mono font-bold text-spire-amber">3.5 Days</span>
+                            </div>
+                            <input id="lab-dte-slider" type="range" min="0.5" max="7" step="0.5" value="3.5" oninput="updateLabSurface()" class="w-full"/>
+                        </div>
+                    </div>
+
+                    <!-- AI Probability Cone Engine™ -->
+                    <div class="rounded-2xl bg-spire-indigo/10 border border-spire-indigo/35 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[11px] font-bold text-spire-plasma uppercase">AI Probability Cone Engine™</span>
+                            <span class="font-mono text-[10px] text-spire-amber">10th–90th Quantile Bounds</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+                            <div class="bg-spire-void p-2.5 rounded-xl border border-spire-ivory/10">
+                                <span class="text-[10px] text-spire-pewter block">P10 SAFE SHORT PUT</span>
+                                <span id="cone-put-strike" class="text-sm font-bold text-spire-emerald">24,250 PE</span>
+                            </div>
+                            <div class="bg-spire-void p-2.5 rounded-xl border border-spire-ivory/10">
+                                <span class="text-[10px] text-spire-pewter block">P90 SAFE SHORT CALL</span>
+                                <span id="cone-call-strike" class="text-sm font-bold text-spire-copper">24,650 CE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-spire-ivory/10 font-mono">
+                    <div class="p-3 rounded-2xl bg-spire-void border border-spire-ivory/10">
+                        <span class="text-[10px] text-spire-pewter block">MAX PROFIT (EXPIRY)</span>
+                        <span id="lab-max-profit" class="text-base font-bold text-spire-emerald">+₹14,850</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-spire-void border border-spire-ivory/10">
+                        <span class="text-[10px] text-spire-pewter block">DEFINED MAX LOSS</span>
+                        <span id="lab-max-loss" class="text-base font-bold text-spire-crimson">-₹4,920</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 8 Cols: 3D WebGL Mesh + 10,000-Path Intraday Probability Simulator™ -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <div class="spire-card rounded-3xl h-[400px] relative overflow-hidden p-6 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 z-10 pointer-events-none">
+                        <div class="flex items-center gap-4 text-xs font-mono">
+                            <span class="flex items-center gap-1.5 text-spire-amber font-semibold"><span class="h-2.5 w-2.5 rounded-full bg-spire-amber"></span> Theta Profit Peak</span>
+                            <span class="flex items-center gap-1.5 text-spire-plasma font-semibold"><span class="h-2.5 w-2.5 rounded-full bg-spire-indigo"></span> Delta-Neutral Zone</span>
+                            <span class="flex items-center gap-1.5 text-spire-copper font-semibold"><span class="h-2.5 w-2.5 rounded-full bg-spire-copper"></span> Protected Wing Cap</span>
+                        </div>
+                        <span class="font-mono text-xs text-spire-pewter">Drag Mouse to Orbit 3D Surface</span>
+                    </div>
+
+                    <div id="canvas-lab-surface" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                    <div class="flex justify-between items-center z-10 pointer-events-none text-xs font-mono text-spire-pewter">
+                        <span>X: Strike Price • Y: Net P&L • Z: Implied Volatility</span>
+                        <span class="text-spire-amber">Net of Exchange & Statutory Costs</span>
+                    </div>
+                </div>
+
+                <!-- 10,000-Path Intraday Probability Simulator™ -->
+                <div class="spire-card rounded-3xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-mono text-xs font-bold uppercase text-spire-copper">Pre-Trade Expectancy Firewall</span>
+                            <h3 class="text-base font-bold text-spire-ivory">10,000-Path Intraday Probability Simulator™</h3>
+                        </div>
+                        <button onclick="runTimeMachineSim()" class="btn-copper rounded-xl font-extrabold text-xs px-4 py-2">
+                            Re-Run 10,000 Paths
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono">
+                        <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10">
+                            <span class="text-[10px] text-spire-pewter block">PROB HIT TARGET</span>
+                            <span id="tm-win" class="text-base font-bold text-spire-emerald">68.4%</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10">
+                            <span class="text-[10px] text-spire-pewter block">PROB HIT STOP</span>
+                            <span id="tm-loss" class="text-base font-bold text-spire-crimson">19.2%</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10">
+                            <span class="text-[10px] text-spire-pewter block">EOD SCRATCH</span>
+                            <span id="tm-eod" class="text-base font-bold text-spire-plasma">12.4%</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10">
+                            <span class="text-[10px] text-spire-pewter block">EXPECTED R-MULT</span>
+                            <span id="tm-exp-r" class="text-base font-bold text-spire-ivory">+0.84R</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-spire-indigo/15 border border-spire-indigo/40">
+                            <span class="text-[10px] text-spire-plasma block">PRE-TRADE GATE</span>
+                            <span class="text-xs font-bold text-spire-emerald">APPROVED (&ge;3x Spread)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 3: PORTFOLIO & EXECUTION SUITE
+         1. SigmaSpire Tail-Risk & Lot Allocator™
+         2. 1-Click Multi-Broker Execution & Latency Monitor
+         3. Atomic Cross-Leg Contingency Engine™
+         ===================================================================== -->
+    <main id="view-powerhouse" class="tab-view hidden max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-12">
+        <div class="space-y-1">
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">Institutional Portfolio Sizing & Execution</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-spire-ivory">
+                Tail-Risk Lot Allocator & <span class="editorial-italic font-normal text-spire-amber">Atomic Execution Bus</span>
+            </h1>
+        </div>
+
+        <!-- 1. SigmaSpire Tail-Risk & Lot Allocator™ -->
+        <section class="spire-card rounded-3xl p-7 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-spire-ivory/10 pb-5">
+                <div>
+                    <span class="font-mono text-xs font-bold text-spire-copper uppercase">SigmaSpire Tail-Risk & Lot Allocator™</span>
+                    <h2 class="text-2xl font-bold text-spire-ivory">Hierarchical Risk Parity (HRP) & 95% CDaR Multi-Strategy Sizing</h2>
+                    <p class="text-spire-pewter text-xs mt-1">Clusters historical drawdown covariance across strategies to compute optimal integer lot multipliers that minimize tail risk.</p>
+                </div>
+                <div class="w-full sm:w-80 bg-spire-void p-4 rounded-2xl border border-spire-ivory/10">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="text-spire-pewter font-medium">Deployable Portfolio Capital:</span>
+                        <span id="hrp-cap-label" class="font-mono font-bold text-spire-amber">₹15,00,000</span>
+                    </div>
+                    <input id="hrp-cap-slider" type="range" min="500000" max="5000000" step="250000" value="1500000" oninput="recomputeHRPLots()" class="w-full"/>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="p-5 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-2">
+                    <div class="flex justify-between font-mono text-xs"><span class="text-spire-copper font-bold">WB-01 STRADDLE</span><span class="text-spire-pewter">Weight: 28.4%</span></div>
+                    <h4 class="font-bold text-sm text-spire-ivory">09:20 Short Straddle</h4>
+                    <div class="pt-2 border-t border-spire-ivory/10 flex justify-between items-center">
+                        <span class="text-xs text-spire-pewter">Optimal Size:</span>
+                        <span id="hrp-lot-1" class="font-mono text-lg font-extrabold text-spire-amber">3 Lots</span>
+                    </div>
+                </div>
+                <div class="p-5 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-2">
+                    <div class="flex justify-between font-mono text-xs"><span class="text-spire-plasma font-bold">WB-03 IRON CONDOR</span><span class="text-spire-pewter">Weight: 34.2%</span></div>
+                    <h4 class="font-bold text-sm text-spire-ivory">4-Leg Defined-Risk Condor</h4>
+                    <div class="pt-2 border-t border-spire-ivory/10 flex justify-between items-center">
+                        <span class="text-xs text-spire-pewter">Optimal Size:</span>
+                        <span id="hrp-lot-2" class="font-mono text-lg font-extrabold text-spire-plasma">7 Lots</span>
+                    </div>
+                </div>
+                <div class="p-5 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-2">
+                    <div class="flex justify-between font-mono text-xs"><span class="text-spire-emerald font-bold">WB-04 SUPERTREND</span><span class="text-spire-pewter">Weight: 21.0%</span></div>
+                    <h4 class="font-bold text-sm text-spire-ivory">5m SuperTrend + VWAP ORB</h4>
+                    <div class="pt-2 border-t border-spire-ivory/10 flex justify-between items-center">
+                        <span class="text-xs text-spire-pewter">Optimal Size:</span>
+                        <span id="hrp-lot-3" class="font-mono text-lg font-extrabold text-spire-emerald">7 Lots</span>
+                    </div>
+                </div>
+                <div class="p-5 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-2">
+                    <div class="flex justify-between font-mono text-xs"><span class="text-spire-amber font-bold">WB-09 PUT SPREAD</span><span class="text-spire-pewter">Weight: 16.4%</span></div>
+                    <h4 class="font-bold text-sm text-spire-ivory">Bull Put Credit Spread</h4>
+                    <div class="pt-2 border-t border-spire-ivory/10 flex justify-between items-center">
+                        <span class="text-xs text-spire-pewter">Optimal Size:</span>
+                        <span id="hrp-lot-4" class="font-mono text-lg font-extrabold text-spire-ivory">4 Lots</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 1-Click Multi-Broker Execution & Latency Monitor + 3. Atomic Cross-Leg Contingency Engine™ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left 6 Cols: 1-Click Multi-Broker Execution & Latency Monitor (Replaces Raw Symbol String Formatter) -->
+            <div class="lg:col-span-6 spire-card rounded-3xl p-7 flex flex-col justify-between space-y-5">
+                <div class="border-b border-spire-ivory/10 pb-4 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-mono text-xs font-bold text-spire-plasma uppercase">SigmaSpire Universal Broker Bridge™</span>
+                        <h3 class="text-xl font-bold text-spire-ivory">1-Click Multi-Broker Execution & Latency Monitor</h3>
+                        <p class="text-xs text-spire-pewter mt-1">Simultaneous fan-out routing across connected accounts with Static IP and 50 bps MPP protection.</p>
+                    </div>
+                    <button onclick="dispatchBrokerTestPing()" class="btn-indigo rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap">
+                        Ping All Gateways
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+                    <div class="p-3.5 rounded-xl bg-spire-void border border-spire-ivory/10 flex items-center justify-between">
+                        <div>
+                            <span class="text-spire-ivory font-bold block">Zerodha Kite v3</span>
+                            <span class="text-[10px] text-spire-pewter">IP: 13.232.104.88 • MPP Active</span>
+                        </div>
+                        <span id="ping-zk" class="text-spire-emerald font-bold">8.4 ms</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-spire-void border border-spire-ivory/10 flex items-center justify-between">
+                        <div>
+                            <span class="text-spire-ivory font-bold block">DhanHQ v2 Forever</span>
+                            <span class="text-[10px] text-spire-pewter">IP: 13.232.104.88 • MPP Active</span>
+                        </div>
+                        <span id="ping-dh" class="text-spire-emerald font-bold">6.9 ms</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-spire-void border border-spire-ivory/10 flex items-center justify-between">
+                        <div>
+                            <span class="text-spire-ivory font-bold block">ICICI Direct Breeze</span>
+                            <span class="text-[10px] text-spire-pewter">SHA-256 Signed • Freeze Slicer</span>
+                        </div>
+                        <span id="ping-ic" class="text-spire-emerald font-bold">9.1 ms</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-spire-void border border-spire-ivory/10 flex items-center justify-between">
+                        <div>
+                            <span class="text-spire-ivory font-bold block">Angel One & Fyers</span>
+                            <span class="text-[10px] text-spire-pewter">TOTP Verified • &le;9 OPS Gate</span>
+                        </div>
+                        <span id="ping-af" class="text-spire-emerald font-bold">7.8 ms</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-spire-void border border-spire-ivory/10 flex items-center justify-between sm:col-span-2">
+                        <div>
+                            <span class="text-spire-ivory font-bold block">Interactive Brokers (TWS) & Alpaca Markets (US)</span>
+                            <span class="text-[10px] text-spire-pewter">US East N. Virginia Gateway • Exit-Immunity Enabled</span>
+                        </div>
+                        <span id="ping-us" class="text-spire-emerald font-bold">4.2 ms</span>
+                    </div>
+                </div>
+
+                <div id="broker-ping-log" class="p-3.5 rounded-xl bg-spire-void border border-spire-ivory/10 font-mono text-[11px] text-spire-pewter">
+                    [BRIDGE TELEMETRY] All 35+ Indian & US broker gateways healthy. Token bucket: 0.4 / 9.0 OPS used.
+                </div>
+            </div>
+
+            <!-- Right 6 Cols: Atomic Cross-Leg Contingency Engine™ -->
+            <div class="lg:col-span-6 spire-card rounded-3xl p-7 flex flex-col justify-between space-y-5">
+                <div class="border-b border-spire-ivory/10 pb-4 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-mono text-xs font-bold text-spire-copper uppercase">Atomic Cross-Leg Contingency Engine™</span>
+                        <h3 class="text-xl font-bold text-spire-ivory">Sub-Millisecond SL-to-Cost Simulator</h3>
+                        <p class="text-xs text-spire-pewter mt-1">Simulate Leg 1 Stop-Loss fill to watch Leg 2 SL atomically ratchet to exact Entry Cost.</p>
+                    </div>
+                    <button onclick="simulateNautilusOUO()" id="ouo-sim-btn" class="btn-copper rounded-xl px-4 py-2 text-xs font-extrabold whitespace-nowrap">
+                        Simulate Leg 1 SL Fill
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+                    <div class="p-4 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-spire-amber font-bold">LEG 1: SHORT CALL</span>
+                            <span id="ouo-leg1-status" class="text-spire-emerald font-bold">WORKING</span>
+                        </div>
+                        <div class="text-spire-pewter">Entry Fill: <strong class="text-spire-ivory">118.00</strong></div>
+                        <div class="text-spire-pewter">Active SL: <strong id="ouo-leg1-sl" class="text-spire-crimson">147.50 (+25%)</strong></div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-spire-plasma font-bold">LEG 2: SHORT PUT</span>
+                            <span id="ouo-leg2-status" class="text-spire-emerald font-bold">WORKING</span>
+                        </div>
+                        <div class="text-spire-pewter">Entry Fill: <strong class="text-spire-ivory">114.00</strong></div>
+                        <div class="text-spire-pewter">Active SL: <strong id="ouo-leg2-sl" class="text-spire-crimson">142.50 (+25%)</strong></div>
+                    </div>
+                </div>
+
+                <div id="ouo-log" class="p-3.5 rounded-xl bg-spire-void border border-spire-ivory/10 font-mono text-[11px] text-spire-pewter">
+                    [CONTINGENCY ENGINE READY] Linked Multi-Leg Group armed. Waiting for Stop-Loss trigger...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 4: DAILY MARKET PULSE (MARKET-AWARE: 🇮🇳 INDIA vs 🇺🇸 US)
+         ===================================================================== -->
+    <main id="view-pulse" class="tab-view hidden max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-1">
+                <span id="pulse-region-tag" class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">🇮🇳 INDIA NSE / BSE DERIVATIVES DESK • 08:45 AM IST BRIEF</span>
+                <h1 id="pulse-main-heading" class="text-3xl sm:text-5xl font-extrabold text-spire-ivory">
+                    Nifty & BankNifty <span class="editorial-italic font-normal text-spire-amber">Pre-Market Intelligence</span>
+                </h1>
+            </div>
+            <div class="inline-flex items-center gap-2 font-mono text-xs bg-spire-stone border border-spire-ivory/15 px-4 py-2 rounded-xl">
+                <span class="text-spire-pewter">Active Desk Region:</span>
+                <button onclick="setGlobalMarket('IN')" class="text-spire-amber font-bold hover:underline">🇮🇳 India</button>
+                <span class="text-spire-pewter">/</span>
+                <button onclick="setGlobalMarket('US')" class="text-spire-plasma font-bold hover:underline">🇺🇸 US</button>
+            </div>
+        </div>
+
+        <!-- INDIA NSE/BSE PULSE VIEW -->
+        <div id="pulse-content-in" class="space-y-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">NIFTY 50 SPOT</span>
+                    <span class="text-2xl font-extrabold text-spire-ivory">24,482.40</span>
+                    <span class="text-xs text-spire-emerald block mt-1">+0.42% • Above Session VWAP</span>
+                </div>
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">INDIA VIX</span>
+                    <span class="text-2xl font-extrabold text-spire-amber">13.18</span>
+                    <span class="text-xs text-spire-pewter block mt-1">-4.1% • Positive VRP Carry</span>
+                </div>
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">NIFTY WEEKLY PCR</span>
+                    <span class="text-2xl font-extrabold text-spire-plasma">1.08</span>
+                    <span class="text-xs text-spire-emerald block mt-1">Put Writing Anchored at 24,200</span>
+                </div>
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">MAX PAIN STRIKE</span>
+                    <span class="text-2xl font-extrabold text-spire-ivory">24,450</span>
+                    <span class="text-xs text-spire-amber block mt-1">Call Wall: 24,600 CE (92L OI)</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="spire-card rounded-3xl p-6 space-y-3 border-t-2 border-t-spire-emerald">
+                    <span class="font-mono text-xs text-spire-emerald uppercase font-bold">Bullish Structure Thesis</span>
+                    <h3 class="text-lg font-bold text-spire-ivory">88L Put OI Wall Anchors 24,200 Support</h3>
+                    <p class="text-spire-pewter text-xs leading-relaxed">
+                        Sustained institutional put writing at 24,200 PE and 24,300 PE with price holding above session-anchored 09:15 IST VWAP (24,461) favors Bull Put Credit Spreads on intraday dips.
+                    </p>
+                </div>
+                <div class="spire-card rounded-3xl p-6 space-y-3 border-t-2 border-t-spire-crimson">
+                    <span class="font-mono text-xs text-spire-crimson uppercase font-bold">Overhead Supply Risk</span>
+                    <h3 class="text-lg font-bold text-spire-ivory">92L Call OI Concentration Caps 24,600</h3>
+                    <p class="text-spire-pewter text-xs leading-relaxed">
+                        Compressed India VIX (13.18) and heavy call writing at 24,600 CE penalize unhedged long call breakouts unless BankNifty clears its Top Central Pivot (51,940).
+                    </p>
+                </div>
+                <div class="spire-card rounded-3xl p-6 space-y-3 border-t-2 border-t-spire-indigo">
+                    <span class="font-mono text-xs text-spire-plasma uppercase font-bold">Desk Risk Allocation Verdict</span>
+                    <h3 class="text-lg font-bold text-spire-ivory">Deploy Defined-Risk Iron Condors (0.85x Size)</h3>
+                    <p class="text-spire-pewter text-xs leading-relaxed">
+                        Positive Variance Risk Premium (+3.8 vol pts over 5m realized volatility) favors selling P10/P90 probability boundaries with hard 25% per-leg Stop-Loss.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- US NYSE/NASDAQ PULSE VIEW (Shown when Global Market = US) -->
+        <div id="pulse-content-us" class="hidden space-y-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">S&P 500 (SPX)</span>
+                    <span class="text-2xl font-extrabold text-spire-ivory">5,964.20</span>
+                    <span class="text-xs text-spire-emerald block mt-1">+0.54% • Positive Dealer GEX</span>
+                </div>
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">CBOE VIX</span>
+                    <span class="text-2xl font-extrabold text-spire-amber">14.62</span>
+                    <span class="text-xs text-spire-pewter block mt-1">-3.2% • 0DTE Theta Favorable</span>
+                </div>
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">ZERO-GAMMA FLIP</span>
+                    <span class="text-2xl font-extrabold text-spire-plasma">5,915.00</span>
+                    <span class="text-xs text-spire-emerald block mt-1">Dealers Long Gamma Above Flip</span>
+                </div>
+                <div class="spire-card rounded-2xl p-5">
+                    <span class="text-[11px] text-spire-pewter block">0DTE CALL WALL</span>
+                    <span class="text-2xl font-extrabold text-spire-ivory">6,000.00</span>
+                    <span class="text-xs text-spire-amber block mt-1">Put Support Wall: 5,925</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 font-mono text-xs">
+                <div class="spire-card rounded-3xl p-7 space-y-4">
+                    <div class="flex items-center justify-between border-b border-spire-ivory/10 pb-3">
+                        <div>
+                            <span class="text-spire-amber uppercase font-bold">US Institutional & Congressional Disclosures</span>
+                            <h3 class="text-lg font-sans font-bold text-spire-ivory mt-0.5">High-Conviction PTR & 13F Cluster Signals</h3>
+                        </div>
+                        <span class="rounded-lg bg-spire-copper/20 px-2.5 py-1 text-[10px] font-bold text-spire-amber">LIVE FEED</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-1">
+                        <div class="flex justify-between"><span class="text-spire-ivory font-bold">NVDA • Institutional Call Sweep + PTR Filing</span><span class="text-spire-emerald font-bold">BULLISH ACCUMULATION</span></div>
+                        <p class="text-spire-pewter text-[11px]">Disclosed $1M–$5M deep ITM call exercise paired with positive 30-day call skew expansion.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-1">
+                        <div class="flex justify-between"><span class="text-spire-ivory font-bold">PLTR • Defense Sub-Committee PTR Disclosure</span><span class="text-spire-plasma font-bold">FRESH FILING (6D LAG)</span></div>
+                        <p class="text-spire-pewter text-[11px]">Direct equity accumulation ($250K–$500K) ahead of quarterly federal contract awards.</p>
+                    </div>
+                </div>
+
+                <div class="spire-card rounded-3xl p-7 space-y-4">
+                    <div class="flex items-center justify-between border-b border-spire-ivory/10 pb-3">
+                        <div>
+                            <span class="text-spire-plasma uppercase font-bold">SEC EDGAR Real-Time Filings</span>
+                            <h3 class="text-lg font-sans font-bold text-spire-ivory mt-0.5">Form 8-K (Item 2.02) & 10-Q Guidance Alerts</h3>
+                        </div>
+                        <span class="rounded-lg bg-spire-indigo/20 px-2.5 py-1 text-[10px] font-bold text-spire-plasma">EDGAR STREAM</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-1">
+                        <div class="flex justify-between"><span class="text-spire-ivory font-bold">MSFT (CIK 0000789019) • Form 8-K</span><span class="text-spire-emerald font-bold">BEAT & RAISE</span></div>
+                        <p class="text-spire-pewter text-[11px]">Item 2.02 Operating Results: Cloud gross margin expansion + upward Q4 guidance revision.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-spire-void border border-spire-ivory/10 space-y-1">
+                        <div class="flex justify-between"><span class="text-spire-ivory font-bold">AAPL (CIK 0000320193) • Form 10-Q</span><span class="text-spire-amber font-bold">BUYBACK AUTHORIZED</span></div>
+                        <p class="text-spire-pewter text-[11px]">Services gross margin at 74.1% alongside $110B share repurchase program execution.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 5: CLEAN EDITORIAL ENGINEERING BLOGS (CLICKABLE READER MODAL)
+         Zero Cluttered Raw Code Blocks in the Card Grid
+         ===================================================================== -->
+    <main id="view-blogs" class="tab-view hidden max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="space-y-2">
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">Quantitative Engineering & Microstructure Research</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-spire-ivory">
+                SigmaSpire <span class="editorial-italic font-normal text-spire-amber">Research Monographs</span>
+            </h1>
+            <p class="text-spire-pewter text-sm max-w-2xl">
+                Deep-dive publications by our quantitative systems team on indicator math parity, vectorized options simulation, and regulatory execution infrastructure.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+            <!-- Blog Card 1 -->
+            <article onclick="openBlogModal(0)" class="spire-card rounded-3xl p-7 flex flex-col justify-between space-y-6 cursor-pointer group">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between font-mono text-[11px]">
+                        <span class="text-spire-amber font-bold">INDICATOR MATHEMATICS</span>
+                        <span class="text-spire-pewter">6 MIN READ</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-spire-ivory group-hover:text-spire-copper transition">
+                        Achieving 100% Tick-for-Tick Indicator Parity with TradingView & Broker Charts
+                    </h2>
+                    <p class="text-xs text-spire-pewter leading-relaxed">
+                        Why standard financial libraries drift by 3–5 points on RSI, ATR, and SuperTrend—and how Wilder’s recursive smoothing, monotonic band ratcheting, and 09:15 session-anchored VWAP eliminate signal discrepancies.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-spire-ivory/10 flex items-center justify-between text-xs font-bold text-spire-amber">
+                    <span>Read Full Monograph</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+            </article>
+
+            <!-- Blog Card 2 -->
+            <article onclick="openBlogModal(1)" class="spire-card rounded-3xl p-7 flex flex-col justify-between space-y-6 cursor-pointer group">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between font-mono text-[11px]">
+                        <span class="text-spire-plasma font-bold">HIGH-SPEED SIMULATION</span>
+                        <span class="text-spire-pewter">8 MIN READ</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-spire-ivory group-hover:text-spire-plasma transition">
+                        Simulating 3 Years of Multi-Leg Index Options in 174 Milliseconds
+                    </h2>
+                    <p class="text-xs text-spire-pewter leading-relaxed">
+                        How columnar memory tensors and compiled state machines achieve a 210x speedup over traditional row-by-row backtesters while accounting for exact post-October 2024 Indian STT, stamp duty, and 18% GST.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-spire-ivory/10 flex items-center justify-between text-xs font-bold text-spire-plasma">
+                    <span>Read Full Monograph</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+            </article>
+
+            <!-- Blog Card 3 -->
+            <article onclick="openBlogModal(2)" class="spire-card rounded-3xl p-7 flex flex-col justify-between space-y-6 cursor-pointer group">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between font-mono text-[11px]">
+                        <span class="text-spire-emerald font-bold">REGULATORY ARCHITECTURE</span>
+                        <span class="text-spire-pewter">7 MIN READ</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-spire-ivory group-hover:text-spire-emerald transition">
+                        Inside SigmaSpire’s Static-IP Egress, 9-OPS Throttle & 50 bps MPP Firewall
+                    </h2>
+                    <p class="text-xs text-spire-pewter leading-relaxed">
+                        A deep dive into SEBI’s 2026 Retail Algorithmic Trading Framework and how dedicated per-user Static IP routing and Market Price Protection safeguard retail order execution.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-spire-ivory/10 flex items-center justify-between text-xs font-bold text-spire-emerald">
+                    <span>Read Full Monograph</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 6: PRICING (MONTHLY/ANNUAL TOGGLE + SYNCED WITH GLOBAL MARKET)
+         ===================================================================== -->
+    <main id="view-pricing" class="tab-view hidden max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-4">
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">Transparent Flat SaaS Licensing</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-spire-ivory">
+                Zero Profit Sharing. <span class="editorial-italic font-normal text-spire-amber">Zero Hidden Fees.</span>
+            </h1>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <!-- Billing Cycle Toggle -->
+                <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-spire-stone border border-spire-ivory/15 text-xs font-bold">
+                    <button onclick="setBillingCycle('MONTHLY')" id="bill-monthly" class="px-3.5 py-1.5 rounded-lg bg-spire-copper text-spire-void">Monthly Billing</button>
+                    <button onclick="setBillingCycle('ANNUAL')" id="bill-annual" class="px-3.5 py-1.5 rounded-lg text-spire-pewter hover:text-spire-ivory">Annual (Save 20%)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="spire-card rounded-3xl p-8 flex flex-col justify-between space-y-8">
+                <div class="space-y-4">
+                    <span class="font-mono text-xs font-bold text-spire-pewter">PAPER & RESEARCH SANDBOX</span>
+                    <div id="price-tier-1" class="text-4xl font-extrabold text-spire-ivory">₹0 <span class="text-xs font-normal text-spire-pewter">/ forever</span></div>
+                    <ul class="space-y-2.5 text-xs text-spire-pewter pt-4 border-t border-spire-ivory/10">
+                        <li>✓ Visual Acyclic Strategy Studio</li>
+                        <li>✓ 20+ Chart-Parity Technical Indicators</li>
+                        <li>✓ 3D Volatility Surface & AI Probability Cones</li>
+                        <li>✓ Unlimited Forward Paper Execution</li>
+                    </ul>
+                </div>
+                <button onclick="openModal('broker')" class="w-full py-3.5 rounded-xl bg-spire-void hover:bg-spire-stone border border-spire-ivory/15 text-xs font-bold text-spire-ivory transition">Start Free Sandbox</button>
+            </div>
+
+            <div class="spire-card rounded-3xl p-8 flex flex-col justify-between space-y-8 border-spire-copper/60">
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-xs text-spire-amber font-bold">PRO SYSTEMATIC TRADER</span>
+                        <span class="rounded-full bg-spire-copper/20 px-2.5 py-0.5 text-[10px] font-mono font-bold text-spire-amber">MOST POPULAR</span>
+                    </div>
+                    <div id="price-tier-2" class="text-4xl font-extrabold text-spire-ivory">₹2,499 <span class="text-xs font-normal text-spire-pewter">/ month</span></div>
+                    <ul class="space-y-2.5 text-xs text-spire-ivory pt-4 border-t border-spire-ivory/10">
+                        <li>✓ <strong>Dedicated Whitelisted Static IPv4</strong></li>
+                        <li>✓ SigmaSpire Universal Broker Bridge™ (35+ Brokers)</li>
+                        <li>✓ SigmaSpire Tail-Risk & Lot Allocator™</li>
+                        <li>✓ 10,000-Path Intraday Probability Simulator™</li>
+                        <li>✓ Atomic Cross-Leg SL-to-Cost & Kill Switch</li>
+                        <li class="text-spire-emerald font-semibold">✓ <strong>100% Parity Guarantee:</strong> Full refund if RMA/VWAP diverges >0.1% from TradingView</li>
+                    </ul>
+                </div>
+                <button onclick="openModal('broker')" class="w-full py-3.5 rounded-xl btn-copper text-xs font-extrabold">Deploy Live Capital</button>
+            </div>
+
+            <div class="spire-card rounded-3xl p-8 flex flex-col justify-between space-y-8">
+                <div class="space-y-4">
+                    <span class="font-mono text-xs font-bold text-spire-plasma">INSTITUTIONAL / REGISTERED ANALYST</span>
+                    <div id="price-tier-3" class="text-4xl font-extrabold text-spire-ivory">₹7,999 <span class="text-xs font-normal text-spire-pewter">/ month</span></div>
+                    <ul class="space-y-2.5 text-xs text-spire-pewter pt-4 border-t border-spire-ivory/10">
+                        <li>✓ Publish Verified Strategy Vaults</li>
+                        <li>✓ Cryptographically Verified Performance Audits™</li>
+                        <li>✓ Auto Exchange Freeze Slicing (Up to 100 Lots)</li>
+                        <li>✓ Dedicated Multi-IP Egress Cluster</li>
+                    </ul>
+                </div>
+                <button onclick="switchTab('compliance')" class="w-full py-3.5 rounded-xl btn-indigo text-xs font-bold">Review Institutional Compliance</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 7: COMPLETE 5-PILLAR SEBI COMPLIANCE & LEGAL HUB
+         Clean Institutional Security Copy • Zero Scraper Jargon
+         ===================================================================== -->
+    <main id="view-compliance" class="tab-view hidden max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="space-y-1">
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-spire-copper">Regulatory Governance & Statutory Disclosures</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-spire-ivory">
+                5-Pillar Compliance & <span class="editorial-italic font-normal text-spire-amber">Legal Architecture</span>
+            </h1>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm text-spire-pewter leading-relaxed">
+            <div class="spire-card rounded-3xl p-7 space-y-3">
+                <span class="font-mono text-xs font-bold text-spire-copper">01 • LEGAL NOTICE</span>
+                <h3 class="text-lg font-bold text-spire-ivory">Non-Custodial Software Infrastructure Provider</h3>
+                <p>SigmaSpire Technologies Pvt. Ltd. (Bengaluru, Karnataka, India) and SigmaSpire Inc. (Delaware, USA) operate strictly as self-directed quantitative software infrastructure providers. We do not act as a stock broker, portfolio manager (PMS), or unregistered Investment Adviser (IA), and we never custody, pool, or access client funds.</p>
+            </div>
+
+            <div class="spire-card rounded-3xl p-7 space-y-3 border-spire-copper/50">
+                <span class="font-mono text-xs font-bold text-spire-amber">02 • STATUTORY RISK DISCLOSURE</span>
+                <h3 class="text-lg font-bold text-spire-ivory">Updated SEBI Study on Equity F&O Losses (Sept 2024 Mandate)</h3>
+                <p class="text-spire-ivory">
+                    <strong>9 out of 10 individual traders (93% per SEBI's September 2024 study covering FY22–FY24) in the equity Futures and Options Segment incurred net losses</strong>, with average net losses exceeding ₹2,00,000 per trader inclusive of statutory transaction costs.
+                </p>
+            </div>
+
+            <div class="spire-card rounded-3xl p-7 space-y-3">
+                <span class="font-mono text-xs font-bold text-spire-plasma">03 • SEBI 2026 ALGO REGULATIONS</span>
+                <h3 class="text-lg font-bold text-spire-ivory">Dedicated Static IP Egress, &le;9 OPS Throttle & 50 bps MPP</h3>
+                <p>Every live account routes strictly through a whitelisted Static Egress IPv4 address, is rate-limited to &le;9 Orders Per Second, converts market orders into 50 bps Market Price Protection (MPP) limit orders, and requires daily 08:45 AM IST 2FA session authentication.</p>
+            </div>
+
+            <div class="spire-card rounded-3xl p-7 space-y-3">
+                <span class="font-mono text-xs font-bold text-spire-emerald">04 • TERMS OF SERVICE</span>
+                <h3 class="text-lg font-bold text-spire-ivory">User Autonomy, Exit Immunity & Subscription Governance</h3>
+                <p>Users retain full real-time control over all deployed strategies. Emergency square-off and exit orders are granted absolute execution priority, bypassing daily entry-count locks so a trader can flatten open exposure at any millisecond.</p>
+            </div>
+
+            <div class="spire-card rounded-3xl p-7 space-y-3 md:col-span-2">
+                <span class="font-mono text-xs font-bold text-spire-amber">05 • ZERO-TRUST PRIVACY POLICY (DPDP ACT 2023)</span>
+                <h3 class="text-lg font-bold text-spire-ivory">AES-256-GCM Hardware API Vault & Strict Chinese Wall Isolation</h3>
+                <p>Compliant with India's Digital Personal Data Protection (DPDP) Act 2023. Broker OAuth tokens are sealed via AES-256-GCM envelope encryption. Private user strategy graphs are isolated by strict database-level Chinese Wall policies—ensuring no third party or staff member can view your proprietary strategy parameters.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         MODAL 1: CONNECT BROKER IN 60s
+         ===================================================================== -->
+    <div id="modal-broker" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="spire-card max-w-md w-full rounded-3xl p-7 space-y-5 border border-spire-copper/50">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-spire-ivory">Connect Broker via Universal Bridge™</h3>
+                <button onclick="closeModal('broker')" class="text-spire-pewter hover:text-spire-ivory text-xs font-mono">✕</button>
+            </div>
+            <p class="text-xs text-spire-pewter leading-relaxed">
+                Authenticate via official OAuth 2.0 / TOTP. Orders route through your dedicated Static IP (<code class="text-spire-amber">13.232.104.88</code>) with &le;9 OPS rate protection and 50 bps MPP limit conversion.
+            </p>
+            <div class="space-y-2.5 font-mono text-xs">
+                <div class="p-3.5 rounded-xl bg-spire-void flex justify-between items-center border border-spire-ivory/10">
+                    <span class="text-spire-ivory">Zerodha Kite Connect v3</span>
+                    <span class="text-spire-emerald font-bold">Connected ✓</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-spire-void flex justify-between items-center border border-spire-ivory/10">
+                    <span class="text-spire-ivory">Dhan HQ v2 Forever Token</span>
+                    <span class="text-spire-emerald font-bold">Connected ✓</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-spire-void flex justify-between items-center border border-spire-ivory/10">
+                    <span class="text-spire-ivory">ICICI Direct Breeze / IBKR</span>
+                    <button onclick="this.textContent='Connected ✓'; this.className='text-spire-emerald font-bold';" class="px-3 py-1 rounded-lg btn-copper font-extrabold text-[10px]">Authenticate</button>
+                </div>
+            </div>
+            <button onclick="closeModal('broker')" class="w-full py-3 rounded-xl btn-copper text-xs font-extrabold">Done</button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: CRYPTOGRAPHICALLY VERIFIED PERFORMANCE AUDIT™
+         ===================================================================== -->
+    <div id="modal-tearsheet" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="spire-card max-w-3xl w-full rounded-3xl p-7 space-y-5 border border-spire-copper/50">
+            <div class="flex items-center justify-between border-b border-spire-ivory/10 pb-4">
+                <div>
+                    <span class="font-mono text-xs font-bold text-spire-amber uppercase">Cryptographically Verified Performance Audit™</span>
+                    <h3 class="text-xl font-bold text-spire-ivory">WB-03: 4-Leg Iron Condor (Net of Statutory Taxes & Slippage)</h3>
+                </div>
+                <button onclick="closeModal('tearsheet')" class="rounded-lg bg-spire-void border border-spire-ivory/15 px-3 py-1 text-xs font-mono text-spire-ivory">✕ Close</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10"><span class="text-[10px] text-spire-pewter block">NET CAGR</span><span class="text-base font-bold text-spire-emerald">+38.4%</span></div>
+                <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10"><span class="text-[10px] text-spire-pewter block">SHARPE (PSR)</span><span class="text-base font-bold text-spire-ivory">2.74 (99.2%)</span></div>
+                <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10"><span class="text-[10px] text-spire-pewter block">MAX DRAWDOWN</span><span class="text-base font-bold text-spire-crimson">-3.62%</span></div>
+                <div class="p-3 rounded-xl bg-spire-void border border-spire-ivory/10"><span class="text-[10px] text-spire-pewter block">ULCER INDEX</span><span class="text-base font-bold text-spire-amber">1.14</span></div>
+            </div>
+            <div class="rounded-2xl bg-spire-void border border-spire-ivory/10 p-4 font-mono text-xs space-y-2">
+                <span class="text-[10px] text-spire-pewter uppercase block">2026 Monthly Net Returns Matrix (Post-Statutory Costs)</span>
+                <div class="grid grid-cols-6 gap-2 text-center">
+                    <div class="p-2 rounded bg-spire-stone"><span class="text-spire-pewter block text-[10px]">JAN</span><span class="text-spire-emerald font-bold">+3.4%</span></div>
+                    <div class="p-2 rounded bg-spire-stone"><span class="text-spire-pewter block text-[10px]">FEB</span><span class="text-spire-emerald font-bold">+4.1%</span></div>
+                    <div class="p-2 rounded bg-spire-stone"><span class="text-spire-crimson block text-[10px]">MAR</span><span class="text-spire-crimson font-bold">-0.8%</span></div>
+                    <div class="p-2 rounded bg-spire-stone"><span class="text-spire-pewter block text-[10px]">APR</span><span class="text-spire-emerald font-bold">+3.9%</span></div>
+                    <div class="p-2 rounded bg-spire-stone"><span class="text-spire-pewter block text-[10px]">MAY</span><span class="text-spire-emerald font-bold">+2.8%</span></div>
+                    <div class="p-2 rounded bg-spire-stone"><span class="text-spire-pewter block text-[10px]">JUN</span><span class="text-spire-emerald font-bold">+4.5%</span></div>
+                </div>
+            </div>
+            <div class="font-mono text-[11px] text-spire-pewter flex flex-wrap justify-between gap-2 pt-2 border-t border-spire-ivory/10">
+                <span>SHA-256 Strategy Signature: <strong class="text-spire-amber">8f434346648f6b96df89dda901c5176b</strong></span>
+                <span class="text-spire-emerald">Audited Post-Tax Ledger ✓</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: EDITORIAL ENGINEERING MONOGRAPH READER MODAL
+         Holds the Deep Mathematical Proofs cleanly inside a modal
+         ===================================================================== -->
+    <div id="modal-blog" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="spire-card max-w-3xl w-full max-h-[88vh] overflow-y-auto rounded-3xl p-8 space-y-5 border border-spire-copper/50">
+            <div class="flex items-center justify-between border-b border-spire-ivory/10 pb-4">
+                <span id="modal-blog-tag" class="font-mono text-xs font-bold text-spire-amber uppercase">MONOGRAPH 01 • INDICATOR MATHEMATICS</span>
+                <button onclick="closeModal('blog')" class="rounded-lg bg-spire-void border border-spire-ivory/15 px-3 py-1 text-xs font-mono text-spire-ivory">✕ Close</button>
+            </div>
+            <h2 id="modal-blog-title" class="text-2xl sm:text-3xl font-extrabold text-spire-ivory"></h2>
+            <div id="modal-blog-body" class="space-y-4 text-sm text-spire-pewter leading-relaxed"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         STATUTORY FOOTER (UPDATED SEPT 2024 SEBI 93% F&O STUDY MANDATE)
+         ===================================================================== -->
+    <footer class="border-t border-spire-ivory/10 bg-[#0D0C0A] py-12 px-4 sm:px-6 text-xs text-spire-pewter">
+        <div class="max-w-[1400px] mx-auto space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-spire-ivory/10">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-base font-extrabold text-spire-ivory">Sigma<span class="text-spire-copper">Spire</span> Technologies Pvt. Ltd.</span>
+                    <span class="text-spire-pewter">• Bengaluru, India & Delaware, USA</span>
+                </div>
+                <div class="flex flex-wrap gap-5 font-semibold text-spire-ivory">
+                    <button onclick="switchTab('overview')" class="hover:text-spire-copper transition">Overview</button>
+                    <button onclick="switchTab('surface')" class="hover:text-spire-copper transition">3D Options Lab</button>
+                    <button onclick="switchTab('powerhouse')" class="hover:text-spire-copper transition">Portfolio & Execution</button>
+                    <button onclick="switchTab('pulse')" class="hover:text-spire-copper transition">Daily Pulse</button>
+                    <button onclick="switchTab('blogs')" class="hover:text-spire-copper transition">Blogs</button>
+                    <button onclick="switchTab('pricing')" class="hover:text-spire-copper transition">Pricing</button>
+                    <button onclick="switchTab('compliance')" class="hover:text-spire-copper transition">Compliance</button>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 text-[11px] text-spire-pewter leading-relaxed">
+                <p>
+                    <strong class="text-spire-ivory">Mandatory SEBI Risk Disclosure on Derivatives (Updated September 2024 Study):</strong> 9 out of 10 individual traders (93% of individual traders in the equity Futures and Options segment between FY22 and FY24) incurred net losses, with average net losses exceeding ₹2,00,000 per person inclusive of transaction costs. Over and above net trading losses, loss makers expended an additional 28% of net trading losses as transaction costs.
+                </p>
+                <p>
+                    <strong class="text-spire-ivory">Non-Custodial Software Infrastructure Notice:</strong> Neither NSE, BSE, MCX, FINRA, SEC, nor SEBI endorse, approve, or guarantee any automated strategy or software executed via SigmaSpire. Historical backtests and 3D payoff surfaces are mathematical simulations and do not guarantee future returns.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT CONTROLLERS + THREE.JS 3D VOLATILITY ENGINE
+         ===================================================================== -->
+    <script>
+        lucide.createIcons();
+
+        const TABS = ['overview', 'surface', 'powerhouse', 'pulse', 'blogs', 'pricing', 'compliance'];
+        let activeMarket = 'IN'; // 'IN' or 'US'
+        let billingCycle = 'MONTHLY'; // 'MONTHLY' or 'ANNUAL'
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + tabId)?.classList.remove('hidden');
+
+            TABS.forEach(id => {
+                const btn = document.getElementById('tab-btn-' + id);
+                if (!btn) return;
+                if (id === tabId) {
+                    btn.className = "px-3 py-2 rounded-lg text-spire-ivory bg-spire-indigo/20 border border-spire-indigo/40 font-semibold transition whitespace-nowrap";
+                } else {
+                    btn.className = "px-3 py-2 rounded-lg text-spire-pewter hover:text-spire-ivory hover:bg-white/5 transition whitespace-nowrap";
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            requestAnimationFrame(() => {
+                if (typeof resizeLab3D === 'function') resizeLab3D();
+            });
+        }
+
+        function openModal(id) { document.getElementById('modal-' + id)?.classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById('modal-' + id)?.classList.add('hidden'); }
+
+        // =================================================================
+        // GLOBAL MARKET REGION SWITCHER (🇮🇳 INDIA NSE/BSE vs 🇺🇸 US MARKETS)
+        // Dynamically updates Hero, Options Lab, Daily Pulse, and Pricing
+        // =================================================================
+        function setGlobalMarket(region) {
+            activeMarket = region;
+            const inBtn = document.getElementById('mkt-btn-in');
+            const usBtn = document.getElementById('mkt-btn-us');
+
+            if (region === 'US') {
+                usBtn.className = "px-2.5 py-1 rounded-lg bg-spire-copper text-spire-void transition whitespace-nowrap";
+                inBtn.className = "px-2.5 py-1 rounded-lg text-spire-pewter hover:text-spire-ivory transition whitespace-nowrap";
+
+                document.getElementById('nav-regulatory-pill').innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-spire-emerald"></span> US SEC / FINRA ALIGNED`;
+                document.getElementById('hero-dag-title').textContent = "WB-01: SPX 0DTE Iron Condor + Atomic Cross-Leg SL-to-Cost";
+                document.getElementById('svg-node-feed').textContent = "SPX 5,964.20";
+                document.getElementById('svg-node-cone').textContent = "VIX 14.62 (P10-90)";
+                document.getElementById('svg-node-strike').textContent = "5,925P / 6,000C";
+                document.getElementById('svg-node-lot').textContent = "Mult: 100 • SL-to-Cost";
+                document.getElementById('hero-mtm').textContent = "+$485.00";
+                document.getElementById('hero-cost-label').textContent = "EST. OCC & EXCHANGE";
+                document.getElementById('hero-cost-val').textContent = "$4.60";
+
+                // Update Blueprints
+                document.getElementById('bp1-badge').textContent = "WB-01 • SPX 0DTE";
+                document.getElementById('bp1-time').textContent = "09:45 EST Entry";
+                document.getElementById('bp1-risk').textContent = "$320 / Contract";
+                document.getElementById('bp1-exit').textContent = "15:50 EST";
+                document.getElementById('bp2-badge').textContent = "WB-02 • QQQ / NVDA";
+                document.getElementById('bp2-risk').textContent = "$280 / Contract";
+                document.getElementById('bp2-exit').textContent = "15:55 EST";
+                document.getElementById('bp3-risk').textContent = "$410 (Defined)";
+                document.getElementById('bp3-exit').textContent = "15:50 EST";
+
+                // Update Daily Pulse to US View
+                document.getElementById('pulse-region-tag').textContent = "🇺🇸 US EQUITIES & INDEX OPTIONS DESK • 09:00 AM EST BRIEF";
+                document.getElementById('pulse-main-heading').innerHTML = `SPX 0DTE Gamma & <span class="editorial-italic font-normal text-spire-amber">SEC Filings Intelligence</span>`;
+                document.getElementById('pulse-content-in').classList.add('hidden');
+                document.getElementById('pulse-content-us').classList.remove('hidden');
+
+                // Sync 3D Options Lab to SPX
+                setLabUnderlying('SPX 0DTE', 100, 5950, '$');
+            } else {
+                inBtn.className = "px-2.5 py-1 rounded-lg bg-spire-copper text-spire-void transition whitespace-nowrap";
+                usBtn.className = "px-2.5 py-1 rounded-lg text-spire-pewter hover:text-spire-ivory transition whitespace-nowrap";
+
+                document.getElementById('nav-regulatory-pill').innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-spire-emerald"></span> SEBI 2026 COMPLIANT`;
+                document.getElementById('hero-dag-title').textContent = "WB-01: Nifty 09:20 Short Straddle + Cross-Leg SL-to-Cost";
+                document.getElementById('svg-node-feed').textContent = "NIFTY 24,482.4";
+                document.getElementById('svg-node-cone').textContent = "VIX 13.18 (P10-90)";
+                document.getElementById('svg-node-strike').textContent = "24,500 CE / PE";
+                document.getElementById('svg-node-lot').textContent = "Lot: 65 • SL-to-Cost";
+                document.getElementById('hero-mtm').textContent = "+₹6,420.50";
+                document.getElementById('hero-cost-label').textContent = "EST. STATUTORY TAX";
+                document.getElementById('hero-cost-val').textContent = "₹184.20";
+
+                // Update Blueprints
+                document.getElementById('bp1-badge').textContent = "WB-01 • NIFTY 50";
+                document.getElementById('bp1-time').textContent = "09:20 IST Entry";
+                document.getElementById('bp1-risk').textContent = "₹1,800 (65 Qty)";
+                document.getElementById('bp1-exit').textContent = "15:15 IST";
+                document.getElementById('bp2-badge').textContent = "WB-02 • BANKNIFTY";
+                document.getElementById('bp2-risk').textContent = "₹2,100 (30 Qty)";
+                document.getElementById('bp2-exit').textContent = "15:15 IST";
+                document.getElementById('bp3-risk').textContent = "₹2,450 (Defined)";
+                document.getElementById('bp3-exit').textContent = "15:10 IST";
+
+                // Update Daily Pulse to India View
+                document.getElementById('pulse-region-tag').textContent = "🇮🇳 INDIA NSE / BSE DERIVATIVES DESK • 08:45 AM IST BRIEF";
+                document.getElementById('pulse-main-heading').innerHTML = `Nifty & BankNifty <span class="editorial-italic font-normal text-spire-amber">Pre-Market Intelligence</span>`;
+                document.getElementById('pulse-content-us').classList.add('hidden');
+                document.getElementById('pulse-content-in').classList.remove('hidden');
+
+                // Sync 3D Options Lab to NIFTY
+                setLabUnderlying('NIFTY', 65, 24450, '₹');
+            }
+
+            renderPricingCards();
+            recomputeHRPLots();
+        }
+
+        function setBillingCycle(cycle) {
+            billingCycle = cycle;
+            const mBtn = document.getElementById('bill-monthly');
+            const aBtn = document.getElementById('bill-annual');
+            if (cycle === 'ANNUAL') {
+                aBtn.className = "px-3.5 py-1.5 rounded-lg bg-spire-copper text-spire-void";
+                mBtn.className = "px-3.5 py-1.5 rounded-lg text-spire-pewter hover:text-spire-ivory";
+            } else {
+                mBtn.className = "px-3.5 py-1.5 rounded-lg bg-spire-copper text-spire-void";
+                aBtn.className = "px-3.5 py-1.5 rounded-lg text-spire-pewter hover:text-spire-ivory";
+            }
+            renderPricingCards();
+        }
+
+        function renderPricingCards() {
+            const isAnnual = billingCycle === 'ANNUAL';
+            if (activeMarket === 'US') {
+                const p2 = isAnnual ? '$31' : '$39';
+                const p3 = isAnnual ? '$95' : '$119';
+                document.getElementById('price-tier-1').innerHTML = `$0 <span class="text-xs font-normal text-spire-pewter">/ forever</span>`;
+                document.getElementById('price-tier-2').innerHTML = `${p2} <span class="text-xs font-normal text-spire-pewter">/ month</span>`;
+                document.getElementById('price-tier-3').innerHTML = `${p3} <span class="text-xs font-normal text-spire-pewter">/ month</span>`;
+            } else {
+                const p2 = isAnnual ? '₹1,999' : '₹2,499';
+                const p3 = isAnnual ? '₹6,399' : '₹7,999';
+                document.getElementById('price-tier-1').innerHTML = `₹0 <span class="text-xs font-normal text-spire-pewter">/ forever</span>`;
+                document.getElementById('price-tier-2').innerHTML = `${p2} <span class="text-xs font-normal text-spire-pewter">/ month</span>`;
+                document.getElementById('price-tier-3').innerHTML = `${p3} <span class="text-xs font-normal text-spire-pewter">/ month</span>`;
+            }
+        }
+
+        function triggerHeroKillSwitch() {
+            const btn = document.getElementById('hero-ks-btn');
+            const mtm = document.getElementById('hero-mtm');
+            btn.textContent = "FLAT IN 11.2ms ✓";
+            btn.className = "px-4 py-2.5 rounded-xl bg-spire-emerald text-xs font-extrabold text-spire-void whitespace-nowrap";
+            mtm.textContent = activeMarket === 'US' ? "+$485.00 (LOCKED)" : "+₹6,420.50 (LOCKED)";
+        }
+
+        // Blog Modal Reader
+        const MONOGRAPHS = [
+            {
+                tag: "MONOGRAPH 01 • INDICATOR MATHEMATICS",
+                title: "Achieving 100% Tick-for-Tick Indicator Parity with TradingView & Broker Charts",
+                body: `
+                    <p>When a systematic trader runs a live 5-minute strategy on Nifty or S&P 500 options, even a 0.8-point discrepancy in RSI(14) or a single-candle delay in SuperTrend(10, 3.0) destroys trust and causes mismatched fills.</p>
+                    <h4 class="text-spire-ivory font-bold pt-2">1. Wilder's Recursive Smoothing (RMA) vs. Standard EMA</h4>
+                    <p>Standard Python data-science libraries default to simple rolling averages or standard exponential smoothing (<code class="text-spire-amber">α = 2 / (N + 1)</code>). TradingView and broker terminals compute RSI, ATR, and ADX using J. Welles Wilder's exact smoothing constant (<code class="text-spire-emerald">α = 1 / N</code>) seeded strictly by the Simple Moving Average of the first <em>N</em> valid candles.</p>
+                    <h4 class="text-spire-ivory font-bold pt-2">2. Monotonic SuperTrend Band Ratcheting & Population StdDev</h4>
+                    <p>SigmaSpire's compiled indicator kernel enforces stateful band ratcheting (an Upper Band never widens during a downtrend) and uses population standard deviation (<code class="text-spire-plasma">ddof=0</code>) for Bollinger Bands alongside a hard 09:15:00 IST / 09:30:00 EST cumulative volume reset for intraday VWAP.</p>
+                `
+            },
+            {
+                tag: "MONOGRAPH 02 • HIGH-SPEED SIMULATION",
+                title: "Simulating 3 Years of Multi-Leg Index Options in 174 Milliseconds",
+                body: `
+                    <p>Traditional row-by-row backtesters require 35 to 45 seconds to evaluate a 4-leg Iron Condor across 3 years of 1-minute options data—making parameter sensitivity testing painfully slow.</p>
+                    <h4 class="text-spire-ivory font-bold pt-2">Columnar Tensors + Compiled State Machines</h4>
+                    <p>SigmaSpire aligns multi-leg option chains in columnar memory and executes path-dependent Stop-Loss, Trailing Stop-Loss, and Cross-Leg SL-to-Cost transitions inside compiled C-speed loops, completing 3-year simulations in under 180 milliseconds.</p>
+                    <h4 class="text-spire-ivory font-bold pt-2">Exact Statutory Transaction Cost Accounting</h4>
+                    <p>Every backtest automatically deducts post-October 2024 Indian statutory costs (0.10% Options Sell STT, exchange turnover fees, state stamp duty, and 18% GST) or US OCC/SEC regulatory fees so net Sharpe ratios reflect real-world net payouts.</p>
+                `
+            },
+            {
+                tag: "MONOGRAPH 03 • REGULATORY ARCHITECTURE",
+                title: "Inside SigmaSpire’s Static-IP Egress, 9-OPS Throttle & 50 bps MPP Firewall",
+                body: `
+                    <p>Regulatory frameworks for retail algorithmic trading mandate strict order-rate discipline, static IP traceability, and protection against runaway market orders.</p>
+                    <h4 class="text-spire-ivory font-bold pt-2">1-User-1-Static-IP & Token-Bucket Throttling</h4>
+                    <p>Each live account on SigmaSpire is bound to a dedicated whitelisted Static Egress IPv4 address. Outbound orders pass through an atomic <code class="text-spire-emerald">&le;9 OPS</code> sliding-window token bucket and automatic Market Price Protection (converting market orders into bounded 50 bps limit orders).</p>
+                `
+            }
+        ];
+
+        function openBlogModal(idx) {
+            const m = MONOGRAPHS[idx];
+            document.getElementById('modal-blog-tag').textContent = m.tag;
+            document.getElementById('modal-blog-title').textContent = m.title;
+            document.getElementById('modal-blog-body').innerHTML = m.body;
+            openModal('blog');
+        }
+
+        // 1-Click Broker Ping Simulator
+        function dispatchBrokerTestPing() {
+            document.getElementById('ping-zk').textContent = (7.8 + Math.random() * 1.2).toFixed(1) + ' ms';
+            document.getElementById('ping-dh').textContent = (6.4 + Math.random() * 1.1).toFixed(1) + ' ms';
+            document.getElementById('ping-ic').textContent = (8.5 + Math.random() * 1.3).toFixed(1) + ' ms';
+            document.getElementById('ping-af').textContent = (7.2 + Math.random() * 1.2).toFixed(1) + ' ms';
+            document.getElementById('ping-us').textContent = (3.8 + Math.random() * 0.9).toFixed(1) + ' ms';
+            document.getElementById('broker-ping-log').textContent = `[HEARTBEAT VERIFIED] All connected broker gateways responded in <9.8ms via Static Egress IP.`;
+            document.getElementById('broker-ping-log').className = "p-3.5 rounded-xl bg-spire-void border border-spire-emerald/40 font-mono text-[11px] text-spire-emerald";
+        }
+
+        // Atomic Cross-Leg Contingency Engine™ Simulator
+        function simulateNautilusOUO() {
+            document.getElementById('ouo-leg1-status').textContent = "SL FILLED @ 147.50";
+            document.getElementById('ouo-leg1-status').className = "text-spire-crimson font-bold";
+            document.getElementById('ouo-leg2-sl').textContent = "114.00 (MOVED TO COST ✓)";
+            document.getElementById('ouo-leg2-sl').className = "text-spire-emerald font-bold";
+            document.getElementById('ouo-log').textContent = "[ATOMIC CONTINGENCY TRIGGERED] Leg 1 SL filled -> Surviving Leg 2 Stop-Loss moved to exact Entry Cost (114.00) in 0.84ms.";
+            document.getElementById('ouo-log').className = "p-3.5 rounded-xl bg-spire-void border border-spire-emerald/40 font-mono text-[11px] text-spire-emerald";
+        }
+
+        // Underlying Switcher & 3D Surface Lab State
+        let currentLotSize = 65;
+        let baseSpot = 24450;
+        let currentCurr = '₹';
+        let labState = { spot: 24450, iv: 0, dte: 3.5 };
+        let labSurfaceGeo = null;
+        let resizeLab3D = null;
+
+        function setLabUnderlying(sym, lot, spot, curr) {
+            currentLotSize = lot;
+            baseSpot = spot;
+            currentCurr = curr || '₹';
+            document.getElementById('lab-contract-title').textContent = sym + ' • 4-Leg Iron Condor';
+            document.getElementById('lab-lot-badge').textContent = lot + ' Qty/Lot';
+            const slider = document.getElementById('lab-spot-slider');
+            slider.min = String(Math.round(spot * 0.95));
+            slider.max = String(Math.round(spot * 1.05));
+            slider.step = spot > 10000 ? "25" : "5";
+            slider.value = String(spot);
+            updateLabSurface();
+        }
+
+        function updateLabSurface() {
+            labState.spot = Number(document.getElementById('lab-spot-slider').value);
+            labState.iv = Number(document.getElementById('lab-iv-slider').value);
+            labState.dte = Number(document.getElementById('lab-dte-slider').value);
+
+            document.getElementById('lab-spot-val').textContent = labState.spot.toLocaleString('en-IN');
+            document.getElementById('lab-iv-val').textContent = (labState.iv >= 0 ? '+' : '') + labState.iv + '%';
+            document.getElementById('lab-dte-val').textContent = labState.dte.toFixed(1) + ' Days';
+
+            const step = baseSpot > 10000 ? 50 : 10;
+            const coneHalf = Math.max(step, Math.round((baseSpot * 0.008 + labState.dte * (baseSpot * 0.0012)) / step) * step);
+            document.getElementById('cone-put-strike').textContent = (Math.round((labState.spot - coneHalf) / step) * step).toLocaleString('en-IN') + ' PE';
+            document.getElementById('cone-call-strike').textContent = (Math.round((labState.spot + coneHalf) / step) * step).toLocaleString('en-IN') + ' CE';
+
+            const unitProfit = currentCurr === '$' ? 14 : 228;
+            const profit = Math.round((unitProfit * currentLotSize) - Math.abs(labState.spot - baseSpot) * 8 - labState.iv * 90);
+            const maxLoss = currentCurr === '$' ? '-$640' : '-₹4,920';
+            document.getElementById('lab-max-profit').textContent = (profit >= 0 ? '+' + currentCurr : '-' + currentCurr) + Math.abs(profit).toLocaleString('en-IN');
+            document.getElementById('lab-max-loss').textContent = maxLoss;
+        }
+
+        function runTimeMachineSim() {
+            const win = (66 + Math.random() * 5).toFixed(1);
+            const loss = (18 + Math.random() * 4).toFixed(1);
+            const eod = (100 - Number(win) - Number(loss)).toFixed(1);
+            const rMult = (0.75 + Math.random() * 0.22).toFixed(2);
+            document.getElementById('tm-win').textContent = win + '%';
+            document.getElementById('tm-loss').textContent = loss + '%';
+            document.getElementById('tm-eod').textContent = eod + '%';
+            document.getElementById('tm-exp-r').textContent = '+' + rMult + 'R';
+        }
+
+        function recomputeHRPLots() {
+            const cap = Number(document.getElementById('hrp-cap-slider').value);
+            if (activeMarket === 'US') {
+                const usdCap = Math.round(cap / 50);
+                document.getElementById('hrp-cap-label').textContent = '$' + usdCap.toLocaleString('en-US');
+            } else {
+                document.getElementById('hrp-cap-label').textContent = '₹' + cap.toLocaleString('en-IN');
+            }
+            document.getElementById('hrp-lot-1').textContent = Math.max(1, Math.floor((cap * 0.284) / 145000)) + ' Lots';
+            document.getElementById('hrp-lot-2').textContent = Math.max(1, Math.floor((cap * 0.342) / 68000)) + ' Lots';
+            document.getElementById('hrp-lot-3').textContent = Math.max(1, Math.floor((cap * 0.210) / 42000)) + ' Lots';
+            document.getElementById('hrp-lot-4').textContent = Math.max(1, Math.floor((cap * 0.164) / 55000)) + ' Lots';
+        }
+
+        // =================================================================
+        // THREE.JS 3D VOLATILITY SURFACE ENGINE
+        // =================================================================
+        function initLab3DSurface() {
+            const container = document.getElementById('canvas-lab-surface');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, 1.8, 0.1, 100);
+            camera.position.set(0, 1.65, 5.1);
+            camera.lookAt(0, 0, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            resizeLab3D = function () {
+                const w = container.clientWidth || 720;
+                const h = container.clientHeight || 400;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            };
+            resizeLab3D();
+
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(() => resizeLab3D()).observe(container);
+            }
+            window.addEventListener('resize', resizeLab3D);
+
+            const group = new THREE.Group();
+            scene.add(group);
+
+            labSurfaceGeo = new THREE.PlaneGeometry(3.8, 2.6, 36, 26);
+            labSurfaceGeo.rotateX(-Math.PI / 2);
+            const colors = new Float32Array(labSurfaceGeo.attributes.position.count * 3);
+            labSurfaceGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.55, side: THREE.DoubleSide });
+            group.add(new THREE.Mesh(labSurfaceGeo, mat));
+            group.add(new THREE.Mesh(labSurfaceGeo, new THREE.MeshBasicMaterial({ color: 0xF4F1EA, wireframe: true, transparent: true, opacity: 0.14 })));
+
+            const grid = new THREE.GridHelper(4.2, 12, 0xE07A5F, 0x2D2925);
+            grid.position.y = -0.95;
+            group.add(grid);
+
+            const light1 = new THREE.PointLight(0xF29E4C, 2.6, 25);
+            light1.position.set(4, 6, 4);
+            scene.add(light1);
+
+            const light2 = new THREE.PointLight(0x5E72E4, 2.2, 25);
+            light2.position.set(-4, 4, -3);
+            scene.add(light2);
+
+            scene.add(new THREE.AmbientLight(0xF4F1EA, 0.72));
+
+            let targetRotY = -0.45, targetRotX = 0.25;
+            container.addEventListener('mousemove', e => {
+                const r = container.getBoundingClientRect();
+                targetRotY = (((e.clientX - r.left) / r.width) * 2 - 1) * 1.1;
+                targetRotX = 0.15 + (-((e.clientY - r.top) / r.height) * 2 + 1) * 0.35;
+            });
+
+            let clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = clock.getElapsedTime();
+                group.rotation.y += (targetRotY - group.rotation.y) * 0.06;
+                group.rotation.x += (targetRotX - group.rotation.x) * 0.06;
+
+                if (labSurfaceGeo) {
+                    const pos = labSurfaceGeo.attributes.position;
+                    const col = labSurfaceGeo.attributes.color;
+                    const spotShift = ((labState.spot - baseSpot) / (baseSpot * 0.03)) * 1.3;
+                    const widthFactor = 0.75 + (labState.dte / 7.0) * 0.45 + labState.iv * 0.02;
+
+                    for (let i = 0; i < pos.count; i++) {
+                        const x = pos.getX(i);
+                        const z = pos.getZ(i);
+                        const d = x - spotShift;
+                        const bell = Math.exp(-(d * d) / Math.max(0.25, widthFactor));
+                        const y = (1.35 * bell - 0.55) * ((z + 1.8) / 3.0) + Math.sin(x * 2 + t) * 0.025;
+                        pos.setY(i, y);
+
+                        if (y > 0.16) col.setXYZ(i, 0.95, 0.62, 0.30);       // #F29E4C Champagne Amber Peak
+                        else if (y > -0.1) col.setXYZ(i, 0.37, 0.45, 0.89);  // #5E72E4 Indigo Plateau
+                        else col.setXYZ(i, 0.88, 0.48, 0.37);                // #E07A5F Liquid Copper Wing
+                    }
+                    pos.needsUpdate = true;
+                    col.needsUpdate = true;
+                    labSurfaceGeo.computeVertexNormals();
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        window.onload = function () {
+            initLab3DSurface();
+        };
+    </script>
+</body>
+</html>

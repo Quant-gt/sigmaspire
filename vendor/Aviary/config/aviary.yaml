@@ -1,0 +1,18 @@
+# Aviary — unified configuration.
+# Environment variables override these values; see config/.env.example.
+
+personas_dir: personas
+
+scraper:
+  host: 127.0.0.1
+  port: 3002
+  timeout_seconds: 120
+
+outreach:
+  host: 127.0.0.1
+  port: 5555
+  data_dir: engines/outreach/.aviary-data
+
+agency:
+  default_model: local
+  max_concurrency: 8

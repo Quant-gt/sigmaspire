@@ -1,0 +1,22 @@
+{
+  "name": "CITADEL // SigmaSpire Prop R&D Fortress",
+  "short_name": "Citadel HQ",
+  "description": "SigmaSpire Autonomous Prop R&D, AgentOps, and Founder Board",
+  "start_url": "/citadel.html",
+  "display": "standalone",
+  "background_color": "#11100E",
+  "theme_color": "#11100E",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

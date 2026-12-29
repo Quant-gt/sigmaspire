@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SigmaSpire — Institutional Algorithmic Trading & Quantitative Infrastructure</title>
+    <meta name="description" content="Explore SigmaSpire's 3D volatility surface, pre-trade risk-budget gates, SEBI-compliant strategy marketplace, and institutional algorithmic execution.">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta property="og:title" content="SigmaSpire — Institutional Algorithmic Trading & Quantitative Infrastructure">
+    <meta property="og:description" content="3D volatility intelligence, pre-trade risk-budget gates, and SEBI-compliant algorithmic execution.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://sigmaspire.com/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SigmaSpire — Institutional Algorithmic Trading">
+    <meta name="twitter:image" content="https://sigmaspire.com/og-image.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 for Purposeful Spatial 3D Surfaces -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#060913',
+                        surface: '#0b101e',
+                        panel: '#0f172a',
+                        spire: '#10b981',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Space Grotesk', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+        body {
+            background-color: #060913;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Calm Spatial Spotlight */
+        .calm-ambient {
+            background: 
+                radial-gradient(ellipse 70% 45% at 50% -10%, rgba(16, 185, 129, 0.13), transparent 70%),
+                radial-gradient(ellipse 50% 40% at 85% 20%, rgba(14, 165, 233, 0.08), transparent 65%);
+        }
+
+        /* High-Contrast Crisp Card (Zero Low-Contrast Eye Strain) */
+        .spatial-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .spatial-card:hover {
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        /* Floating Pill Header */
+        .header-glass {
+            background: rgba(9, 13, 24, 0.85);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Primary Emerald CTA */
+        .btn-emerald {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: all 0.2s ease;
+        }
+        .btn-emerald:hover {
+            box-shadow: 0 0 35px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* Precision Range Input */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.12);
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.9);
+        }
+    </style>
+</head>
+<body class="calm-ambient min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- =====================================================================
+         1. CALM SPATIAL FLOATING NAVBAR
+         ===================================================================== -->
+    <div class="sticky top-4 z-50 px-4 sm:px-6">
+        <header class="max-w-7xl mx-auto header-glass rounded-full px-5 py-2.5 flex items-center justify-between shadow-2xl">
+            <!-- Official SigmaSpire Geometric Brand Mark -->
+            <div onclick="navigate('home')" class="flex items-center gap-3 cursor-pointer group shrink-0">
+                <div class="h-9 w-9 rounded-full bg-slate-950 border border-emerald-500/40 flex items-center justify-center group-hover:border-emerald-400 transition">
+                    <svg viewBox="0 0 100 100" class="w-6 h-6">
+                        <defs>
+                            <linearGradient id="navSpire" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#059669"/>
+                                <stop offset="100%" stop-color="#6ee7b7"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="50,6 64,88 50,78" fill="url(#navSpire)"/>
+                        <polygon points="50,6 36,88 50,78" fill="#047857"/>
+                        <path d="M 22,24 L 78,24 L 73,34 L 40,34 L 62,52 L 40,70 L 75,70 L 79,80 L 22,80 L 22,71 L 46,52 L 22,33 Z" fill="#ffffff"/>
+                        <circle cx="50" cy="8" r="3.5" fill="#a7f3d0"/>
+                    </svg>
+                </div>
+                <span class="font-display text-base font-bold tracking-tight text-white">
+                    SIGMA<span class="text-emerald-400">SPIRE</span>
+                </span>
+            </div>
+
+            <!-- Primary Navigation -->
+            <nav class="hidden xl:flex items-center gap-1 text-xs font-medium">
+                <button onclick="navigate('home')" id="nav-home" class="nav-pill px-3.5 py-1.5 rounded-full text-cyan-400 bg-slate-800 border border-slate-700 transition">Overview</button>
+                <button onclick="navigate('lab')" id="nav-lab" class="nav-pill px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition">3D Options & TimesFM Lab</button>
+                <button onclick="navigate('powerhouse')" id="nav-powerhouse" class="nav-pill px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition">HRP & OpenAlgo Suite</button>
+                <button onclick="navigate('news')" id="nav-news" class="nav-pill px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition">Daily Pulse</button>
+                <button onclick="navigate('blogs')" id="nav-blogs" class="nav-pill px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition">Blogs</button>
+                <button onclick="navigate('pricing')" id="nav-pricing" class="nav-pill px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition">Pricing</button>
+                <button onclick="navigate('compliance')" id="nav-compliance" class="nav-pill px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition">SEBI Compliance</button>
+                <button onclick="navigate('citadel')" id="nav-citadel" class="nav-pill px-3.5 py-1.5 rounded-full text-rose-300 hover:text-white transition flex items-center gap-1">
+                    <i data-lucide="lock" class="w-3 h-3"></i> Citadel R&D
+                </button>
+            </nav>
+
+            <!-- Quick Actions -->
+            <div class="flex items-center gap-2">
+                <button onclick="openModal('tearsheet')" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-emerald-300 transition">
+                    <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i> QuantStats Audit
+                </button>
+                <button onclick="openModal('2fa')" class="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400"></span> 08:45 2FA
+                </button>
+                <button onclick="navigate('lab')" class="btn-emerald rounded-full px-4 py-1.5 text-xs font-bold text-slate-950">
+                    Launch Studio
+                </button>
+            </div>
+        </header>
+
+        <!-- Responsive Tablet/Mobile Bar -->
+        <div class="flex xl:hidden items-center justify-start gap-2 overflow-x-auto mt-2 header-glass rounded-full py-1.5 px-3 text-[11px] font-medium whitespace-nowrap">
+            <button onclick="navigate('home')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-cyan-400 font-semibold">Overview</button>
+            <button onclick="navigate('lab')" class="px-2.5 py-1 text-slate-200">3D & TimesFM Lab</button>
+            <button onclick="navigate('powerhouse')" class="px-2.5 py-1 text-slate-200">HRP & OpenAlgo</button>
+            <button onclick="navigate('news')" class="px-2.5 py-1 text-slate-200">Daily Pulse</button>
+            <button onclick="navigate('blogs')" class="px-2.5 py-1 text-slate-200">Blogs</button>
+            <button onclick="navigate('pricing')" class="px-2.5 py-1 text-slate-200">Pricing</button>
+            <button onclick="navigate('compliance')" class="px-2.5 py-1 text-slate-200">Compliance</button>
+            <button onclick="navigate('citadel')" class="px-2.5 py-1 text-rose-300">Citadel HQ</button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 1: OVERVIEW (HOME)
+         Calm Typography + Purposeful Interactive DAG & Multi-Market Architecture
+         ===================================================================== -->
+    <main id="page-home" class="page-section max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-24 space-y-24">
+
+        <!-- HERO SECTION -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>SEBI 2026 Compliant • NSE/BSE F&O + US Equities</span>
+                </div>
+
+                <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+                    Your Algorithm.<br/>
+                    Your Mantra.<br/>
+                    <span class="text-emerald-400">Your Edge.</span>
+                </h1>
+
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
+                    Institutional algorithmic trading infrastructure powered by a 13-engine quantitative stack. Build visual acyclic strategies, forecast probability cones with <strong class="text-white">Google TimesFM 3.0</strong>, allocate lots via <strong class="text-white">Riskfolio-Lib HRP</strong>, and route through <strong class="text-white">35+ brokers</strong> in sub-millisecond latency.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                    <button onclick="navigate('lab')" class="btn-emerald rounded-full px-6 py-3.5 text-sm font-bold text-slate-950 flex items-center gap-2">
+                        <span>Open 3D Options & TimesFM Lab</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="navigate('powerhouse')" class="rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-semibold text-white transition">
+                        Explore HRP & OpenAlgo Suite
+                    </button>
+                </div>
+
+                <!-- High-Contrast Key Metrics Bar -->
+                <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+                    <div>
+                        <span class="font-display text-2xl font-bold text-white">174ms</span>
+                        <span class="block text-xs text-slate-300 mt-0.5">3-Yr Polars + Numba Backtest</span>
+                    </div>
+                    <div>
+                        <span class="font-display text-2xl font-bold text-emerald-400">&le; 9 OPS</span>
+                        <span class="block text-xs text-slate-300 mt-0.5">SEBI Hardware Rate Throttler</span>
+                    </div>
+                    <div>
+                        <span class="font-display text-2xl font-bold text-sky-400">35+ Brokers</span>
+                        <span class="block text-xs text-slate-300 mt-0.5">OpenAlgo + US Alpaca/Finnhub</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 3D Strategy DAG Pipeline Card -->
+            <div class="lg:col-span-6">
+                <div class="spatial-card rounded-3xl h-[450px] relative overflow-hidden p-6 flex flex-col justify-between">
+                    <div class="flex items-center justify-between z-10 pointer-events-none">
+                        <div>
+                            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400 block">Live Acyclic Execution Graph</span>
+                            <h3 class="text-sm font-semibold text-white">Nifty 09:20 Short Straddle + Nautilus OUO SL-to-Cost</h3>
+                        </div>
+                        <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
+                            Static IP: 13.232.104.88
+                        </span>
+                    </div>
+
+                    <!-- 3D DAG Canvas -->
+                    <div id="canvas-home-dag" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                    <div class="grid grid-cols-3 gap-2 z-10 pointer-events-none pt-3 border-t border-white/10 text-xs font-mono text-slate-200">
+                        <div><span class="text-emerald-400 font-bold">01</span> NSE Tick Stream</div>
+                        <div class="text-center"><span class="text-sky-400 font-bold">02</span> AST + TimesFM Cone</div>
+                        <div class="text-right"><span class="text-amber-400 font-bold">03</span> 50bps MPP Fill</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE 13-REPO INSTITUTIONAL ARCHITECTURE GRID -->
+        <section class="space-y-10">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Unified Quantitative Stack</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Engineered Around Battle-Tested Open Standards</h2>
+                </div>
+                <button onclick="openModal('tearsheet')" class="rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 px-4 py-2 text-xs font-semibold text-emerald-300 transition flex items-center gap-1.5">
+                    <i data-lucide="award" class="w-4 h-4"></i> Inspect Live QuantStats Tear Sheet
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div onclick="navigate('lab')" class="spatial-card rounded-3xl p-6 space-y-3 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-sky-400">TIMESFM 3.0 + TIME MACHINE</span>
+                        <i data-lucide="cpu" class="w-4 h-4 text-sky-400"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white">Probability Cones & 10k-Path Bootstrap</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        Projects zero-shot 10th–90th percentile intraday price cones and runs 10,000 stratified 5-minute bootstrap replays before risking ₹1.
+                    </p>
+                </div>
+
+                <div onclick="navigate('powerhouse')" class="spatial-card rounded-3xl p-6 space-y-3 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-emerald-400">RISKFOLIO-LIB HRP</span>
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white">Hierarchical Risk Parity Lot Sizer</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        Eliminates correlated short-vega blowups by clustering strategy drawdowns and sizing integer F&O lots to minimize 95% CDaR.
+                    </p>
+                </div>
+
+                <div onclick="navigate('powerhouse')" class="spatial-card rounded-3xl p-6 space-y-3 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-amber-400">OPENALGO + NAUTILUS</span>
+                        <i data-lucide="network" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white">35-Broker Rosetta & OCO/OUO Bus</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        Universal NSE/BFO symbol translation paired with deterministic One-Updates-Other (Move-SL-to-Cost) contingency state machines.
+                    </p>
+                </div>
+
+                <div onclick="navigate('citadel')" class="spatial-card rounded-3xl p-6 space-y-3 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-rose-400">KRONOS + QLIB RD-AGENT</span>
+                        <i data-lucide="shield" class="w-4 h-4 text-rose-400"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white">Citadel K-Line & Factor Factory</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        Internal staff R&D fortress combining Tsinghua's Kronos candlestick foundation model, Trading-R1 reasoning, and Microsoft Qlib.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ATOMIC EMERGENCY KILL SWITCH BAR -->
+        <section class="spatial-card rounded-3xl p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-rose-500/30">
+            <div class="lg:col-span-8 space-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs uppercase tracking-widest text-rose-400 font-bold">SEBI Pre-Trade Risk Firewall & Exit Immunity</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-white">Centralized Atomic Kill Switch (&lt;12ms Parallel Square-Off)</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    Sets an immediate Redis global execution lock, cancels all resting trigger orders across Zerodha, Dhan, and ICICI Breeze, and squares off open legs using 50 bps Market Price Protection (MPP) limit orders. Exit orders enjoy permanent immunity from daily trade-count locks.
+                </p>
+            </div>
+            <div class="lg:col-span-4 flex flex-col items-center gap-2">
+                <button onclick="triggerCleanKillSwitch()" id="clean-ks-btn" class="w-full py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-display text-sm font-bold tracking-wide transition flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30">
+                    <i data-lucide="octagon-alert" class="w-5 h-5"></i>
+                    <span id="clean-ks-text">Engage Emergency Kill Switch</span>
+                </button>
+                <span id="clean-ks-sub" class="font-mono text-xs text-slate-300">Status: ARMED • Exit Immunity Active</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 2: 3D OPTIONS PAYOFF + GOOGLE TIMESFM 3.0 + 10K TIME MACHINE
+         ===================================================================== -->
+    <main id="page-lab" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-1.5">
+                <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Spatial Derivatives Workbench</span>
+                <h1 class="font-display text-3xl sm:text-5xl font-bold text-white">3D Volatility Surface & TimesFM 3.0 Cone Lab</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="setLabUnderlying('NIFTY', 65, 24450)" id="und-NIFTY" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950">NIFTY (Lot: 65)</button>
+                <button onclick="setLabUnderlying('BANKNIFTY', 30, 51800)" id="und-BANKNIFTY" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700">BANKNIFTY (Lot: 30)</button>
+                <button onclick="setLabUnderlying('FINNIFTY', 60, 23200)" id="und-FINNIFTY" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700">FINNIFTY (Lot: 60)</button>
+                <button onclick="setLabUnderlying('SPX_US', 100, 5950)" id="und-SPX_US" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-sky-300 border border-sky-500/30">US SPX (0DTE)</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <!-- Left 4 Cols: Sliders, TimesFM Strike Recommendations & Greeks -->
+            <div class="lg:col-span-4 spatial-card rounded-3xl p-6 flex flex-col justify-between space-y-6">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div>
+                            <span class="text-xs text-slate-300 block">Active Strategy AST</span>
+                            <h3 class="font-display text-base font-bold text-white">WB-03: 4-Leg Defined-Risk Iron Condor</h3>
+                        </div>
+                        <span id="lab-lot-badge" class="font-mono text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full">65 Qty/Lot</span>
+                    </div>
+
+                    <!-- Interactive Sliders -->
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-200 font-medium">Target Spot Price</span>
+                                <span id="lab-spot-val" class="font-mono font-bold text-white">24,450</span>
+                            </div>
+                            <input id="lab-spot-slider" type="range" min="23800" max="25000" step="25" value="24450" oninput="updateLabSurface()" class="w-full"/>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-200 font-medium">India VIX / IV Shock</span>
+                                <span id="lab-iv-val" class="font-mono font-bold text-sky-400">0%</span>
+                            </div>
+                            <input id="lab-iv-slider" type="range" min="-10" max="15" step="1" value="0" oninput="updateLabSurface()" class="w-full"/>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-200 font-medium">Days to Expiry (DTE)</span>
+                                <span id="lab-dte-val" class="font-mono font-bold text-emerald-400">3.5 Days</span>
+                            </div>
+                            <input id="lab-dte-slider" type="range" min="0.5" max="7" step="0.5" value="3.5" oninput="updateLabSurface()" class="w-full"/>
+                        </div>
+                    </div>
+
+                    <!-- Google TimesFM 3.0 10th-90th Percentile Cone Box -->
+                    <div class="rounded-2xl bg-sky-950/30 border border-sky-500/30 p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Google TimesFM 3.0 Quantile Cone</span>
+                            <span class="font-mono text-[10px] text-emerald-300">16k Context Zero-Shot</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-xs">
+                            <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/10">
+                                <span class="text-[10px] text-slate-300 block">P10 SAFE PUT STRIKE</span>
+                                <span id="timesfm-put-strike" class="text-sm font-bold text-emerald-400">24,250 PE</span>
+                            </div>
+                            <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/10">
+                                <span class="text-[10px] text-slate-300 block">P90 SAFE CALL STRIKE</span>
+                                <span id="timesfm-call-strike" class="text-sm font-bold text-rose-400">24,650 CE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Black-Scholes Portfolio Greeks Grid -->
+                <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/10 font-mono">
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/5">
+                        <span class="text-[10px] text-slate-300 block">MAX PROFIT (EXPIRY)</span>
+                        <span id="lab-max-profit" class="text-base font-bold text-emerald-400">+₹14,850</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/5">
+                        <span class="text-[10px] text-slate-300 block">DEFINED MAX LOSS</span>
+                        <span id="lab-max-loss" class="text-base font-bold text-rose-400">-₹4,920</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/5">
+                        <span class="text-[10px] text-slate-300 block">NET THETA / DAY (Θ)</span>
+                        <span id="lab-theta" class="text-sm font-bold text-white">+₹1,640/d</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/5">
+                        <span class="text-[10px] text-slate-300 block">POST-2024 STT + GST</span>
+                        <span id="lab-stt" class="text-sm font-bold text-amber-300">₹218.40</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 8 Cols: 3D Volatility Surface + 10,000-Path Time Machine -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <!-- 3D WebGL Surface Canvas -->
+                <div class="spatial-card rounded-3xl h-[380px] relative overflow-hidden p-6 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 z-10 pointer-events-none">
+                        <div class="flex items-center gap-4 text-xs font-mono">
+                            <span class="flex items-center gap-1.5 text-emerald-300 font-semibold"><span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span> Theta Profit Peak (P10–P90 Cone)</span>
+                            <span class="flex items-center gap-1.5 text-sky-300 font-semibold"><span class="h-2.5 w-2.5 rounded-full bg-sky-400"></span> Delta Neutral</span>
+                            <span class="flex items-center gap-1.5 text-rose-300 font-semibold"><span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span> Gamma Wing Risk</span>
+                        </div>
+                        <span class="font-mono text-xs text-slate-300">Drag to Rotate 3D Mesh</span>
+                    </div>
+
+                    <div id="canvas-lab-surface" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                    <div class="flex justify-between items-center z-10 pointer-events-none text-xs font-mono text-slate-300">
+                        <span>X: Strike Price • Y: Net P&L • Z: Implied Volatility</span>
+                        <span class="text-sky-300">TimesFM 3.0 80% Confidence Band Active</span>
+                    </div>
+                </div>
+
+                <!-- Intraday 10,000-Path "Time Machine" Simulator Widget (day-trader-skill) -->
+                <div class="spatial-card rounded-3xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-mono text-xs font-bold uppercase text-amber-400">Intraday "Time Machine" Bootstrap Simulator (10,000 Paths)</span>
+                            <h3 class="text-base font-bold text-white">Empirical Time-of-Day Stratified 5m Candle Replay (Last 60 Sessions)</h3>
+                        </div>
+                        <button onclick="runTimeMachineSim()" class="rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 transition flex items-center gap-1.5">
+                            <i data-lucide="History" class="w-3.5 h-3.5"></i> Re-Sample 10,000 Paths
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono">
+                        <div class="p-3 rounded-2xl bg-slate-950/90 border border-white/10">
+                            <span class="text-[10px] text-slate-300 block">PROB HIT TARGET</span>
+                            <span id="tm-win" class="text-base font-bold text-emerald-400">68.4%</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-950/90 border border-white/10">
+                            <span class="text-[10px] text-slate-300 block">PROB HIT STOP</span>
+                            <span id="tm-loss" class="text-base font-bold text-rose-400">19.2%</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-950/90 border border-white/10">
+                            <span class="text-[10px] text-slate-300 block">EOD SCRATCH</span>
+                            <span id="tm-eod" class="text-base font-bold text-sky-300">12.4%</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-950/90 border border-white/10">
+                            <span class="text-[10px] text-slate-300 block">EXPECTED R-MULT</span>
+                            <span id="tm-exp-r" class="text-base font-bold text-white">+0.84R</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/40">
+                            <span class="text-[10px] text-emerald-300 block">FINGERPRINT GATE</span>
+                            <span id="tm-verdict" class="text-xs font-bold text-emerald-300">APPROVED (&ge;3x Spread)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 3: POWERHOUSE SUITE (RISKFOLIO-LIB HRP + OPENALGO 35-BROKER + NAUTILUS)
+         ===================================================================== -->
+    <main id="page-powerhouse" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-12">
+        <div class="space-y-2">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Institutional Portfolio & Execution Engines</span>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white">Riskfolio-Lib HRP, OpenAlgo Rosetta & Nautilus Bus</h1>
+        </div>
+
+        <!-- MODULE 1: RISKFOLIO-LIB HIERARCHICAL RISK PARITY (HRP) & CDaR LOT OPTIMIZER -->
+        <section class="spatial-card rounded-3xl p-7 sm:p-9 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+                <div>
+                    <span class="font-mono text-xs font-bold text-emerald-400 uppercase">dcajasn/Riskfolio-Lib Integration</span>
+                    <h2 class="font-display text-2xl font-bold text-white">Hierarchical Risk Parity (HRP) & 95% CDaR Multi-Strategy Lot Allocator</h2>
+                    <p class="text-slate-300 text-xs mt-1">Automatically clusters historical drawdown covariance across strategies and computes optimal integer F&O lot multipliers.</p>
+                </div>
+                <div class="w-full sm:w-80 bg-slate-950 p-4 rounded-2xl border border-white/10">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="text-slate-300 font-medium">Total Portfolio Capital:</span>
+                        <span id="hrp-cap-label" class="font-mono font-bold text-emerald-400">₹15,00,000</span>
+                    </div>
+                    <input id="hrp-cap-slider" type="range" min="500000" max="5000000" step="250000" value="1500000" oninput="recomputeHRPLots()" class="w-full"/>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="p-5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-xs text-emerald-400 font-bold">WB-01 STRADDLE</span>
+                        <span class="font-mono text-xs text-slate-300">HRP Weight: 28.4%</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-white">09:20 Short Straddle (SL-to-Cost)</h4>
+                    <p class="text-xs text-slate-300">Margin/Lot: ₹1,45,000 • CDaR: 3.8%</p>
+                    <div class="pt-2 border-t border-white/10 flex justify-between items-center">
+                        <span class="text-xs text-slate-300">Optimal Lots:</span>
+                        <span id="hrp-lot-1" class="font-mono text-lg font-extrabold text-emerald-400">3 Lots</span>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-xs text-sky-400 font-bold">WB-03 IRON CONDOR</span>
+                        <span class="font-mono text-xs text-slate-300">HRP Weight: 34.2%</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-white">4-Leg Defined-Risk Iron Condor</h4>
+                    <p class="text-xs text-slate-300">Margin/Lot: ₹68,000 • CDaR: 2.1%</p>
+                    <div class="pt-2 border-t border-white/10 flex justify-between items-center">
+                        <span class="text-xs text-slate-300">Optimal Lots:</span>
+                        <span id="hrp-lot-2" class="font-mono text-lg font-extrabold text-sky-400">7 Lots</span>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-xs text-amber-400 font-bold">WB-04 TREND ORB</span>
+                        <span class="font-mono text-xs text-slate-300">HRP Weight: 21.0%</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-white">5m SuperTrend + VWAP Breakout</h4>
+                    <p class="text-xs text-slate-300">Margin/Lot: ₹42,000 • Long Gamma</p>
+                    <div class="pt-2 border-t border-white/10 flex justify-between items-center">
+                        <span class="text-xs text-slate-300">Optimal Lots:</span>
+                        <span id="hrp-lot-3" class="font-mono text-lg font-extrabold text-amber-400">7 Lots</span>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-xs text-indigo-400 font-bold">WB-09 CREDIT SPREAD</span>
+                        <span class="font-mono text-xs text-slate-300">HRP Weight: 16.4%</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-white">Nifty Bull Put Credit Spread</h4>
+                    <p class="text-xs text-slate-300">Margin/Lot: ₹55,000 • CDaR: 2.9%</p>
+                    <div class="pt-2 border-t border-white/10 flex justify-between items-center">
+                        <span class="text-xs text-slate-300">Optimal Lots:</span>
+                        <span id="hrp-lot-4" class="font-mono text-lg font-extrabold text-indigo-300">4 Lots</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: OPENALGO 35-BROKER ROSETTA + NAUTILUS OCO/OUO CONTINGENCY BUS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left 7 Cols: OpenAlgo Universal Symbol Rosetta Translator -->
+            <div class="lg:col-span-7 spatial-card rounded-3xl p-7 space-y-5">
+                <div class="border-b border-white/10 pb-4">
+                    <span class="font-mono text-xs font-bold text-sky-400 uppercase">marketcalls/openalgo Integration</span>
+                    <h3 class="font-display text-xl font-bold text-white">OpenAlgo 35-Broker Universal Symbol Rosetta Stone</h3>
+                    <p class="text-xs text-slate-300 mt-1">Select any NSE/BFO derivative contract to generate instant native broker symbols with SEBI 50 bps MPP limit protection.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-xs text-slate-300 block mb-1">Underlying</label>
+                        <select id="oa-und" onchange="updateOpenAlgoRosetta()" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-xs font-bold text-white">
+                            <option value="NIFTY">NIFTY (Lot 65)</option>
+                            <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
+                            <option value="FINNIFTY">FINNIFTY (Lot 60)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-300 block mb-1">Strike Price</label>
+                        <input id="oa-strike" type="number" value="24500" step="50" oninput="updateOpenAlgoRosetta()" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-xs font-mono font-bold text-white"/>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-300 block mb-1">Option Type</label>
+                        <select id="oa-type" onchange="updateOpenAlgoRosetta()" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-xs font-bold text-emerald-400">
+                            <option value="CE">CALL (CE)</option>
+                            <option value="PE">PUT (PE)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono text-xs pt-2">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-400 block">OPENALGO CANONICAL</span>
+                        <span id="oa-out-canon" class="text-emerald-400 font-bold">NIFTY12NOV2624500CE</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-400 block">ZERODHA KITE v3</span>
+                        <span id="oa-out-zerodha" class="text-white font-bold">NIFTY26N1224500CE</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-400 block">FYERS API v3</span>
+                        <span id="oa-out-fyers" class="text-sky-300 font-bold">NSE:NIFTY26NOV24500CE</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-400 block">SHOONYA / FLATTRADE</span>
+                        <span id="oa-out-shoonya" class="text-amber-300 font-bold">NIFTY12NOV26C24500</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-400 block">ICICI BREEZE ISEC</span>
+                        <span id="oa-out-breeze" class="text-indigo-300 font-bold">NIFTY-12NOV26-24500-CE</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-400 block">ANGEL ONE / DHAN</span>
+                        <span id="oa-out-angel" class="text-emerald-300 font-bold">NIFTY12NOV2624500CE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 5 Cols: NautilusTrader OCO/OUO Contingency State Machine -->
+            <div class="lg:col-span-5 spatial-card rounded-3xl p-7 flex flex-col justify-between space-y-5">
+                <div class="space-y-2">
+                    <span class="font-mono text-xs font-bold text-amber-400 uppercase">nautechsystems/nautilus_trader Bus</span>
+                    <h3 class="font-display text-xl font-bold text-white">Sub-Millisecond OUO (Move-SL-to-Cost) Simulator</h3>
+                    <p class="text-xs text-slate-300">Simulate Leg 1 (CE) hitting its Stop-Loss to watch the Nautilus contingency bus atomically move Leg 2 (PE) Stop-Loss to entry cost.</p>
+                </div>
+
+                <div class="space-y-2.5 font-mono text-xs">
+                    <div id="naut-leg1" class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 flex justify-between items-center">
+                        <span>LEG 1: SELL 24,450 CE @ ₹118</span>
+                        <span id="naut-leg1-status" class="text-emerald-400 font-bold">WORKING (SL: ₹147.5)</span>
+                    </div>
+                    <div id="naut-leg2" class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 flex justify-between items-center">
+                        <span>LEG 2: SELL 24,450 PE @ ₹112</span>
+                        <span id="naut-leg2-status" class="text-emerald-400 font-bold">WORKING (SL: ₹140.0)</span>
+                    </div>
+                </div>
+
+                <button onclick="simulateNautilusOUO()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-xs font-bold uppercase tracking-wider transition">
+                    Simulate Leg 1 Stop-Loss Fill (Trigger OUO)
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 4: DAILY MARKET PULSE (TRADINGAGENTS WAR ROOM + US CONGRESS EDGE)
+         ===================================================================== -->
+    <main id="page-news" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-1.5">
+                <span class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-400">08:45 AM IST Multi-Agent Intelligence</span>
+                <h1 class="font-display text-3xl sm:text-5xl font-bold text-white">Daily Pulse, 3D OI Matrix & US Filings Edge</h1>
+            </div>
+            <div class="flex items-center gap-3 font-mono text-xs">
+                <span class="px-3.5 py-1.5 rounded-full bg-slate-900 border border-white/10 text-slate-200">NIFTY: <strong class="text-emerald-400">24,482</strong></span>
+                <span class="px-3.5 py-1.5 rounded-full bg-slate-900 border border-white/10 text-slate-200">INDIA VIX: <strong class="text-sky-400">13.18</strong></span>
+                <span class="px-3.5 py-1.5 rounded-full bg-slate-900 border border-white/10 text-slate-200">PCR OI: <strong class="text-emerald-400">1.06</strong></span>
+            </div>
+        </div>
+
+        <!-- 3D Open Interest Matrix -->
+        <div class="spatial-card rounded-3xl h-[380px] relative overflow-hidden p-6 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 z-10 pointer-events-none">
+                <div class="flex items-center gap-5 text-xs font-mono">
+                    <span class="text-emerald-300 font-bold">● Put OI Wall: 24,200 PE (88L)</span>
+                    <span class="text-amber-300 font-bold">● Golden Pin: 24,400 Max Pain</span>
+                    <span class="text-rose-300 font-bold">● Call OI Wall: 24,600 CE (92L)</span>
+                </div>
+                <span class="font-mono text-xs text-slate-300">Live NSE Option Chain 3D Depth</span>
+            </div>
+
+            <div id="canvas-news-oi" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <div class="flex justify-between text-xs font-mono text-slate-300 z-10 pointer-events-none">
+                <span>Front Row (Emerald): Put Open Interest</span>
+                <span>Back Row (Rose): Call Open Interest</span>
+            </div>
+        </div>
+
+        <!-- TradingAgents Bull vs Bear + US Congressional STOCK Act Tracker -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="spatial-card rounded-3xl p-6 space-y-3 border-t-2 border-t-emerald-500">
+                <span class="font-mono text-xs text-emerald-400 uppercase font-bold">TradingAgents Bull Researcher</span>
+                <h3 class="font-display text-lg font-bold text-white">Put Writing Anchors 24,300 Dip</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                    Sustained price action above intraday VWAP (24,460) with FII index futures net long at 54.8% favors short-covering toward 24,550.
+                </p>
+            </div>
+
+            <div class="spatial-card rounded-3xl p-6 space-y-3 border-t-2 border-t-rose-500">
+                <span class="font-mono text-xs text-rose-400 uppercase font-bold">TradingAgents Bear Researcher</span>
+                <h3 class="font-display text-lg font-bold text-white">92L Call Wall Caps 24,600 Upside</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                    Heavy overhead Call supply at 24,600 CE and compressed India VIX (13.18) penalize late directional call buying near resistance.
+                </p>
+            </div>
+
+            <div class="spatial-card rounded-3xl p-6 space-y-3 border-t-2 border-t-sky-500">
+                <span class="font-mono text-xs text-sky-400 uppercase font-bold">US Launch Edge (STOCK Act & SEC 8-K)</span>
+                <h3 class="font-display text-lg font-bold text-white">NVDA & PLTR Cluster Filings Detected</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                    House Clerk PTR scanner flagged fresh 7-day lag call option & equity purchases in NVDA ($1M–$5M) alongside SEC Item 2.02 beat-and-raise alerts.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 5: ENGINEERING BLOGS
+         ===================================================================== -->
+    <main id="page-blogs" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="space-y-2">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Engineering & Quantitative Research</span>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white">The SigmaSpire Technical Journal</h1>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article onclick="openArticle(0)" class="spatial-card rounded-3xl p-7 flex flex-col justify-between cursor-pointer group space-y-6">
+                <div class="space-y-3">
+                    <span class="font-mono text-xs text-emerald-400 font-semibold">POLARS + NUMBA JIT • 8 MIN</span>
+                    <h2 class="font-display text-xl font-bold text-white group-hover:text-emerald-400 transition">
+                        Executing 3-Year Nifty Options Backtests in 174ms with Polars & Numba
+                    </h2>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        Why row-by-row Pandas loops choke on 18 million option chain rows, and how our C-compiled JIT state machine solves intrabar trailing stops.
+                    </p>
+                </div>
+                <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">Read Full Monograph <i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+            </article>
+
+            <article onclick="openArticle(1)" class="spatial-card rounded-3xl p-7 flex flex-col justify-between cursor-pointer group space-y-6">
+                <div class="space-y-3">
+                    <span class="font-mono text-xs text-sky-400 font-semibold">SEBI 2026 COMPLIANCE • 6 MIN</span>
+                    <h2 class="font-display text-xl font-bold text-white group-hover:text-sky-400 transition">
+                        Inside Our 1-User-1-Static-IP & 9-OPS Token Bucket Order Router
+                    </h2>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        How SigmaSpire eliminates freak market-order losses using automatic 50 bps Market Price Protection (MPP) and NSE freeze slicing.
+                    </p>
+                </div>
+                <span class="text-xs font-bold text-sky-400 flex items-center gap-1.5">Read Full Monograph <i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+            </article>
+
+            <article onclick="openArticle(2)" class="spatial-card rounded-3xl p-7 flex flex-col justify-between cursor-pointer group space-y-6">
+                <div class="space-y-3">
+                    <span class="font-mono text-xs text-amber-400 font-semibold">FOUNDATION MODELS • 9 MIN</span>
+                    <h2 class="font-display text-xl font-bold text-white group-hover:text-amber-400 transition">
+                        Combining Google TimesFM 3.0 Cones with Kronos K-Line Tokenization
+                    </h2>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        How zero-shot quantile forecasting and hierarchical K-line subtokens price intraday Variance Risk Premium (VRP) on NSE & US index options.
+                    </p>
+                </div>
+                <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">Read Full Monograph <i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+            </article>
+        </div>
+
+        <div id="blog-reader-box" class="spatial-card rounded-3xl p-8 space-y-4 border border-emerald-500/40">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <h3 id="blog-reader-title" class="font-display text-xl sm:text-2xl font-bold text-white">
+                    Executing 3-Year Nifty Options Backtests in 174ms with Polars & Numba
+                </h3>
+                <span class="font-mono text-xs font-bold text-emerald-400">Verified Benchmark</span>
+            </div>
+            <p id="blog-reader-body" class="text-slate-200 text-sm leading-relaxed">
+                By separating vectorized multi-timeframe indicator computation in Polars from path-dependent intrabar Stop-Loss and Trailing Stop-Loss evaluation in a Numba @njit(fastmath=True) loop, SigmaSpire evaluates 3 years of 1-minute Nifty 50 options legs in 174 milliseconds—over 250x faster than legacy retail backtesters while deducting exact post-2024 0.10% Options Sell STT, Stamp Duty, NSE Turnover Charges, and 18% GST.
+            </p>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 6: PRICING (WITH MONTHLY / ANNUAL TOGGLE)
+         ===================================================================== -->
+    <main id="page-pricing" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-4">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Flat Software Licensing</span>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white">Zero Profit Sharing. Ever.</h1>
+            <p class="text-slate-300 text-sm">Pure SaaS infrastructure. Your trading capital stays 100% in your own broker account.</p>
+            <div class="inline-flex items-center gap-2 rounded-full bg-slate-900 p-1.5 border border-white/10 text-xs font-semibold">
+                <button onclick="setPricingPeriod('monthly')" id="bill-monthly" class="px-4 py-1.5 rounded-full bg-emerald-500 text-slate-950 font-bold transition">Monthly Billing</button>
+                <button onclick="setPricingPeriod('annual')" id="bill-annual" class="px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition">Annual (Save 20%)</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="spatial-card rounded-3xl p-8 flex flex-col justify-between space-y-8">
+                <div class="space-y-4">
+                    <span class="font-mono text-xs font-bold text-slate-300">RETAIL STARTER</span>
+                    <div class="font-display text-4xl font-bold text-white">₹0 <span class="text-xs font-normal text-slate-400">/ forever</span></div>
+                    <p class="text-xs text-slate-300">Build visual DAGs, run 3D payoff simulations, and paper trade live NSE ticks.</p>
+                    <ul class="space-y-2.5 text-xs text-slate-200 pt-4 border-t border-white/10">
+                        <li>✓ Visual React Flow DAG Builder</li>
+                        <li>✓ 3D Volatility Surface & TimesFM Cones</li>
+                        <li>✓ 50 Vectorized Backtests / month</li>
+                        <li>✓ Live Paper Trading & Shadow Audit</li>
+                    </ul>
+                </div>
+                <button onclick="openModal('2fa')" class="w-full py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition shadow-lg shadow-emerald-500/20">Start Free</button>
+            </div>
+
+            <div class="spatial-card rounded-3xl p-8 flex flex-col justify-between space-y-8 border-emerald-500/60 relative">
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-xs text-emerald-400 font-bold">PRO QUANT TRADER</span>
+                        <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-mono font-bold text-emerald-300">MOST POPULAR</span>
+                    </div>
+                    <div class="font-display text-4xl font-bold text-white"><span id="price-pro">₹2,499</span> <span class="text-xs font-normal text-slate-400">/ month</span></div>
+                    <p class="text-xs text-slate-300">Full automated multi-broker execution with dedicated Static Egress IP.</p>
+                    <ul class="space-y-2.5 text-xs text-slate-100 pt-4 border-t border-white/10">
+                        <li>✓ <strong>Dedicated Whitelisted Static IPv4</strong></li>
+                        <li>✓ OpenAlgo 35+ Brokers + US Alpaca/Finnhub</li>
+                        <li>✓ Riskfolio-Lib HRP Portfolio Lot Sizer</li>
+                        <li>✓ 10,000-Path Intraday Time Machine Gate</li>
+                        <li>✓ Nautilus OCO/OUO & Atomic Kill Switch</li>
+                    </ul>
+                </div>
+                <button onclick="openModal('2fa')" class="w-full py-3.5 rounded-full btn-emerald text-xs font-bold text-slate-950">Deploy Live Capital</button>
+            </div>
+
+            <div class="spatial-card rounded-3xl p-8 flex flex-col justify-between space-y-8">
+                <div class="space-y-4">
+                    <span class="font-mono text-xs font-bold text-sky-400">INSTITUTIONAL & SEBI RA</span>
+                    <div class="font-display text-4xl font-bold text-white"><span id="price-inst">₹7,999</span> <span class="text-xs font-normal text-slate-400">/ month</span></div>
+                    <p class="text-xs text-slate-300">For verified SEBI Research Analysts & high-lot proprietary desks.</p>
+                    <ul class="space-y-2.5 text-xs text-slate-200 pt-4 border-t border-white/10">
+                        <li>✓ Publish Encrypted SEBI RA Black-Box Vaults</li>
+                        <li>✓ Signed QuantStats 40-Metric Tear Sheets</li>
+                        <li>✓ Auto NSE Freeze Slicing (Up to 100 Lots)</li>
+                        <li>✓ Dedicated AWS VPC NAT Cluster</li>
+                    </ul>
+                </div>
+                <button onclick="navigate('compliance')" class="w-full py-3.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-100 transition">Verify SEBI RA License</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 7: 5-PILLAR SEBI COMPLIANCE & LEGAL HUB
+         ===================================================================== -->
+    <main id="page-compliance" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-10">
+        <div class="space-y-2">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Regulatory Governance & Statutory Disclosures</span>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white">SEBI Compliance & Legal Hub</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <aside class="lg:col-span-4 spatial-card rounded-3xl p-3 space-y-1">
+                <button onclick="showLegal('legal')" id="tab-legal" class="legal-nav-btn w-full text-left px-4 py-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-400 transition">1. Legal Notice & SaaS Scope</button>
+                <button onclick="showLegal('risk')" id="tab-risk" class="legal-nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-xs font-medium text-slate-300 hover:text-white transition">2. SEBI Risk Disclosure (9 out of 10)</button>
+                <button onclick="showLegal('sebi')" id="tab-sebi" class="legal-nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-xs font-medium text-slate-300 hover:text-white transition">3. SEBI 2026 Algo Framework</button>
+                <button onclick="showLegal('tos')" id="tab-tos" class="legal-nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-xs font-medium text-slate-300 hover:text-white transition">4. Terms of Service (ToS)</button>
+                <button onclick="showLegal('privacy')" id="tab-privacy" class="legal-nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-xs font-medium text-slate-300 hover:text-white transition">5. DPDP 2023 Privacy & Chinese Wall</button>
+            </aside>
+
+            <div class="lg:col-span-8 spatial-card rounded-3xl p-8 sm:p-10 text-sm text-slate-200 leading-relaxed space-y-5">
+                <div id="doc-legal" class="legal-pane space-y-4">
+                    <h2 class="font-display text-2xl font-bold text-white">1. Legal Notice & Pure Software Infrastructure Scope</h2>
+                    <p><strong>Corporate Entity:</strong> SigmaSpire is developed and operated by SigmaSpire Technologies Private Limited, headquartered in Bengaluru, Karnataka, India.</p>
+                    <p><strong>Pure Software Infrastructure:</strong> SigmaSpire operates strictly as an unclassified technology infrastructure provider (SaaS) offering visual Directed Acyclic Graph (DAG) strategy creation, historical vectorized backtesting, and user-authenticated API order routing. SigmaSpire is <strong>NOT</strong> a Stock Broker, Portfolio Manager (PMS), Collective Investment Scheme, or unregistered Investment Adviser (IA).</p>
+                    <p><strong>No Solicitation or Tip Generation:</strong> Nothing in SigmaSpire’s White-Box Blueprints, TimesFM cones, or backtest simulations constitutes financial advice or a recommendation to buy or sell securities on NSE, BSE, NYSE, or NASDAQ.</p>
+                </div>
+
+                <div id="doc-risk" class="legal-pane hidden space-y-4">
+                    <h2 class="font-display text-2xl font-bold text-white">2. Mandatory SEBI Risk Disclosure on Derivatives</h2>
+                    <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 space-y-2 text-amber-100">
+                        <p class="font-bold text-amber-300 uppercase text-xs">SEBI Statutory Warning — Equity F&O Segment:</p>
+                        <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm">
+                            <li><strong>9 out of 10 individual traders in equity Futures and Options Segment incurred net losses.</strong></li>
+                            <li><strong>On an average, loss makers registered net trading loss close to ₹50,000.</strong></li>
+                            <li><strong>Over and above net trading losses, loss makers expended an additional 28% of net trading losses as transaction costs.</strong></li>
+                            <li><strong>Those making net trading profits incurred between 15% to 50% of such profits as transaction cost.</strong></li>
+                        </ul>
+                    </div>
+                    <p><strong>Algorithmic Execution Risks:</strong> Automated order routing is subject to exchange API latency, internet lease-line jitter, illiquid option strike bid-ask spreads, and broker RMS rejections.</p>
+                </div>
+
+                <div id="doc-sebi" class="legal-pane hidden space-y-4">
+                    <h2 class="font-display text-2xl font-bold text-white">3. SEBI 2026 Retail Algorithmic Trading Compliance</h2>
+                    <ul class="space-y-2.5 list-disc list-inside">
+                        <li><strong>Dedicated Static Egress IP (1-User-1-IP):</strong> Every live deployment routes through a dedicated, whitelisted AWS NAT Static IPv4 address bound to a single user account.</li>
+                        <li><strong>Token-Bucket Rate Throttler (&le; 9 OPS):</strong> Enforces a sliding-window hardware cap of 9 Orders Per Second per broker session—staying strictly below SEBI’s 10 OPS threshold.</li>
+                        <li><strong>Daily Mandatory 08:45 AM 2FA Handshake:</strong> All broker OAuth access tokens expire daily at 03:30 AM IST and require explicit user 2FA renewal each morning.</li>
+                        <li><strong>Market Price Protection (MPP) & Freeze Slicing:</strong> Raw market orders are automatically converted into 50 bps protected Limit orders and sliced below NSE Freeze Quantities (Nifty 1,800 / BankNifty 900).</li>
+                        <li><strong>White-Box vs. SEBI RA Black-Box Segregation:</strong> Encrypted Black-Box vaults can only be published by verified SEBI Research Analysts (<code class="text-emerald-300">INH0000XXXXX</code>) with SHA-256 hashed research reports.</li>
+                    </ul>
+                </div>
+
+                <div id="doc-tos" class="legal-pane hidden space-y-4">
+                    <h2 class="font-display text-2xl font-bold text-white">4. Terms of Service (ToS)</h2>
+                    <p><strong>User Eligibility:</strong> You must be at least 18 years old and the sole KYC-verified beneficial owner of any connected broker account.</p>
+                    <p><strong>Prohibited Market Conduct:</strong> Users are strictly forbidden from deploying strategies that engage in wash trading, spoofing, order-book layering, or circular trading under SEBI (PFUTP) Regulations.</p>
+                    <p><strong>Limitation of Liability:</strong> SigmaSpire Technologies Pvt. Ltd. provides software tools on an "as-is" basis and shall not be liable for any trading losses, MTM drawdowns, or third-party broker API downtime. Aggregate liability is capped at one (1) month of SaaS subscription fees.</p>
+                </div>
+
+                <div id="doc-privacy" class="legal-pane hidden space-y-4">
+                    <h2 class="font-display text-2xl font-bold text-white">5. Privacy Policy & Zero-Trust Chinese Wall (DPDP Act 2023)</h2>
+                    <p><strong>Indian Data Residency:</strong> All primary databases, TimescaleDB tick stores, and Redis Streams operate exclusively within AWS Mumbai (<code class="text-emerald-300">ap-south-1</code>) in compliance with India’s Digital Personal Data Protection (DPDP) Act, 2023.</p>
+                    <p><strong>AES-256-GCM Envelope Encryption:</strong> Broker API secrets and OAuth tokens are encrypted using 256-bit AES-GCM with hardware KMS master keys and never written in plaintext.</p>
+                    <p><strong>Cryptographic Chinese Wall:</strong> PostgreSQL Row-Level Security (RLS) policies (<code class="text-emerald-300">app.current_user_id</code>) blindfold private retail strategies (<code class="text-emerald-300">visibility = PRIVATE</code>) so SigmaSpire staff can never view or copy private user node parameters.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PAGE 8: CLOAKED CITADEL STAFF R&D PREVIEW (KRONOS + QLIB RD-AGENT + TRADING-R1)
+         ===================================================================== -->
+    <main id="page-citadel" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-8">
+        <div class="spatial-card rounded-3xl p-6 border-rose-500/40 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="rounded-lg bg-rose-600 px-3 py-1 text-xs font-mono font-bold uppercase text-white">CITADEL INTERNAL R&D</span>
+                <div>
+                    <h1 class="font-display text-xl sm:text-2xl font-bold text-white">SigmaSpire Staff Prop Sandbox (`citadel.sigmaspire.internal`)</h1>
+                    <p class="text-xs text-slate-300">Isolated WireGuard VPN Preview • 100% Public Market Data • Private Retail ASTs Blindfolded</p>
+                </div>
+            </div>
+            <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1.5 font-mono text-xs font-bold text-emerald-300">
+                Chinese-Wall RLS: ENFORCED ✓
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kronos K-Line Foundation Model & Trading-R1 Trace -->
+            <div class="lg:col-span-6 spatial-card rounded-3xl p-7 space-y-5">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div>
+                        <span class="font-mono text-xs font-bold text-amber-400 uppercase">shiyu-coder/Kronos + Trading-R1</span>
+                        <h3 class="font-display text-lg font-bold text-white">Kronos K-Line Foundation Model (200 Autoregressive Paths)</h3>
+                    </div>
+                    <button onclick="runKronosSim()" class="rounded-full bg-amber-500/20 border border-amber-500/40 px-3 py-1 text-xs font-mono font-bold text-amber-300">Sample K-Lines</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 font-mono text-xs">
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-300 block">FORECASTED 1H RV</span>
+                        <span id="kronos-rv" class="text-base font-bold text-emerald-400">10.4%</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-300 block">LIVE IMPLIED VOL</span>
+                        <span class="text-base font-bold text-white">14.2%</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10">
+                        <span class="text-[10px] text-slate-300 block">VRP EDGE SPREAD</span>
+                        <span id="kronos-vrp" class="text-base font-bold text-sky-400">+3.8 Vol Pts</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-950 border border-white/10 font-mono text-xs text-slate-200 space-y-1.5">
+                    <span class="text-rose-400 font-bold block">&lt;think&gt; Trading-R1 Volatility-Adjusted Thesis:</span>
+                    <p class="text-slate-300 leading-relaxed">
+                        Kronos coarse-and-fine K-line subtokens project 5m Realized Volatility compressing to 10.4% against 14.2% IV (+3.8 VRP spread). Accounting for NSE 0.10% Options Sell STT, recommended Kelly lot fraction is 0.85x on Defined-Risk Iron Condor WB-03. &lt;/think&gt;
+                    </p>
+                </div>
+            </div>
+
+            <!-- Microsoft Qlib + RD-Agent Autonomous Factor Evolution Table -->
+            <div class="lg:col-span-6 spatial-card rounded-3xl p-7 space-y-5">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div>
+                        <span class="font-mono text-xs font-bold text-sky-400 uppercase">microsoft/RD-Agent + Qlib</span>
+                        <h3 class="font-display text-lg font-bold text-white">Autonomous Alpha Factor Evolution Loop</h3>
+                    </div>
+                    <span class="font-mono text-xs text-emerald-400">IR Threshold &ge; 1.20</span>
+                </div>
+
+                <div class="space-y-3 font-mono text-xs">
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-emerald-500/30 space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-emerald-400 font-bold">QLIB_ALPHA_VRP_01 (PROMOTED ✓)</span>
+                            <span class="text-white">Rank IC: 0.068 • IR: 2.14</span>
+                        </div>
+                        <p class="text-slate-300 text-[11px]">Rank(Std($close/Ref($close,1)-1, 12) - $implied_vol) * (-1)</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-sky-400 font-bold">QLIB_ALPHA_FLOW_02 (PROMOTED ✓)</span>
+                            <span class="text-white">Rank IC: 0.054 • IR: 1.78</span>
+                        </div>
+                        <p class="text-slate-300 text-[11px]">(($close - $vwap) / ($high - $low + 1e-5)) * Log($volume / Mean($volume, 20))</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-amber-400 font-bold">QLIB_ALPHA_OI_SKEW_03 (TESTING)</span>
+                            <span class="text-white">Rank IC: 0.049 • IR: 1.52</span>
+                        </div>
+                        <p class="text-slate-300 text-[11px]">Delta($put_oi, 3) / (Delta($call_oi, 3) + 1) - Mean($pcr, 10)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         MODAL 1: QUANTSTATS CRYPTOGRAPHIC INSTITUTIONAL TEAR SHEET
+         ===================================================================== -->
+    <div id="modal-tearsheet" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="spatial-card max-w-4xl w-full rounded-3xl p-7 sm:p-9 space-y-6 border border-emerald-500/40 my-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                <div>
+                    <span class="font-mono text-xs font-bold text-emerald-400 uppercase">ranaroussi/quantstats Verified Audit Sheet</span>
+                    <h3 class="font-display text-2xl font-bold text-white">WB-03: Nifty 4-Leg Iron Condor (Post-STT & GST Net Ledger)</h3>
+                </div>
+                <button onclick="closeModal('tearsheet')" class="rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1 text-xs font-mono text-slate-200">✕ Close</button>
+            </div>
+
+            <!-- 12 Key Institutional Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 font-mono text-xs">
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">NET CAGR</span>
+                    <span class="text-base font-bold text-emerald-400">+38.4%</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">SHARPE RATIO</span>
+                    <span class="text-base font-bold text-white">2.74</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">PROB. SHARPE (PSR)</span>
+                    <span class="text-base font-bold text-emerald-300">99.2%</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">SORTINO RATIO</span>
+                    <span class="text-base font-bold text-sky-400">3.88</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">MAX DRAWDOWN</span>
+                    <span class="text-base font-bold text-rose-400">-3.62%</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">ULCER INDEX</span>
+                    <span class="text-base font-bold text-amber-300">1.14</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">OMEGA RATIO</span>
+                    <span class="text-sm font-bold text-white">1.68</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">TAIL RATIO</span>
+                    <span class="text-sm font-bold text-emerald-400">1.42</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">PROFIT FACTOR</span>
+                    <span class="text-sm font-bold text-white">2.19</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">KELLY CRITERION</span>
+                    <span class="text-sm font-bold text-sky-300">24.5%</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">DAILY VaR (95%)</span>
+                    <span class="text-sm font-bold text-rose-300">-0.84%</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">CVaR / ES (95%)</span>
+                    <span class="text-sm font-bold text-rose-400">-1.21%</span>
+                </div>
+            </div>
+
+            <!-- Monthly Returns Heatmap -->
+            <div class="space-y-2">
+                <span class="font-mono text-xs font-bold text-slate-300 uppercase">Verified Monthly Net Returns Matrix (%)</span>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center font-mono text-xs border-collapse">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-white/10">
+                                <th class="p-2 text-left">YEAR</th>
+                                <th class="p-2">JAN</th><th class="p-2">FEB</th><th class="p-2">MAR</th><th class="p-2">APR</th>
+                                <th class="p-2">MAY</th><th class="p-2">JUN</th><th class="p-2">JUL</th><th class="p-2">AUG</th>
+                                <th class="p-2">SEP</th><th class="p-2">OCT</th><th class="p-2">NOV</th><th class="p-2">YTD</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr>
+                                <td class="p-2 text-left font-bold text-white">2026</td>
+                                <td class="p-2 text-emerald-400">+3.4</td><td class="p-2 text-emerald-400">+2.8</td><td class="p-2 text-rose-400">-0.9</td><td class="p-2 text-emerald-400">+4.1</td>
+                                <td class="p-2 text-emerald-400">+3.2</td><td class="p-2 text-emerald-400">+2.9</td><td class="p-2 text-emerald-400">+3.7</td><td class="p-2 text-rose-400">-0.6</td>
+                                <td class="p-2 text-emerald-400">+3.5</td><td class="p-2 text-emerald-400">+4.0</td><td class="p-2 text-emerald-400">+1.8</td><td class="p-2 font-bold text-emerald-300">+31.4%</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 text-left font-bold text-white">2025</td>
+                                <td class="p-2 text-emerald-400">+2.9</td><td class="p-2 text-emerald-400">+3.1</td><td class="p-2 text-emerald-400">+3.8</td><td class="p-2 text-rose-400">-1.2</td>
+                                <td class="p-2 text-emerald-400">+4.4</td><td class="p-2 text-emerald-400">+3.0</td><td class="p-2 text-emerald-400">+2.5</td><td class="p-2 text-emerald-400">+3.3</td>
+                                <td class="p-2 text-rose-400">-0.4</td><td class="p-2 text-emerald-400">+3.6</td><td class="p-2 text-emerald-400">+2.9</td><td class="p-2 font-bold text-emerald-300">+36.8%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10 font-mono text-[11px] text-slate-300">
+                <span>AST SHA-256: <strong class="text-emerald-400">8f434346648f6b96df89dda901c5176b</strong></span>
+                <span>Contract-Note Verified Ledger • Zero Unverified Paper Screenshots</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: DAILY 08:45 AM 2FA SYNC
+         ===================================================================== -->
+    <div id="modal-2fa" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="spatial-card max-w-md w-full rounded-3xl p-7 space-y-5 border border-white/15">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-white">Daily 08:45 AM Broker 2FA Handshake</h3>
+                <button onclick="closeModal('2fa')" class="text-slate-300 hover:text-white text-xs font-mono">✕</button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Verify your dedicated Static IP (<code class="text-emerald-400">13.232.104.88</code>) and refresh your daily OAuth session before the 09:15 AM NSE bell.
+            </p>
+            <div class="space-y-2.5 font-mono text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-950 flex justify-between items-center border border-white/10">
+                    <span class="text-white">Zerodha Kite Connect v3</span>
+                    <span class="text-emerald-400 font-bold">2FA Verified ✓</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-950 flex justify-between items-center border border-white/10">
+                    <span class="text-white">Dhan HQ v2</span>
+                    <span class="text-emerald-400 font-bold">2FA Verified ✓</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-950 flex justify-between items-center border border-white/10">
+                    <span class="text-white">ICICI Direct Breeze (SHA-256)</span>
+                    <button onclick="this.textContent='2FA Verified ✓'; this.className='text-emerald-400 font-bold';" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px]">Sync 2FA</button>
+                </div>
+            </div>
+            <button onclick="closeModal('2fa')" class="w-full py-3 rounded-full btn-emerald text-xs font-bold text-slate-950">Done</button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MINIMALIST HIGH-CONTRAST FOOTER
+         ===================================================================== -->
+    <footer class="border-t border-white/10 py-10 px-4 sm:px-6 text-xs text-slate-300">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="font-display font-bold text-white">SIGMA<span class="text-emerald-400">SPIRE</span></span>
+                <span>© 2026 SigmaSpire Technologies Pvt. Ltd. • Bengaluru, Karnataka, India</span>
+            </div>
+            <div class="flex flex-wrap gap-5 font-medium">
+                <button onclick="navigate('compliance'); showLegal('legal');" class="hover:text-emerald-400 transition">Legal Notice</button>
+                <button onclick="navigate('compliance'); showLegal('risk');" class="hover:text-emerald-400 transition">SEBI Risk Disclosure</button>
+                <button onclick="navigate('compliance'); showLegal('sebi');" class="hover:text-emerald-400 transition">SEBI Algo Rules</button>
+                <button onclick="navigate('compliance'); showLegal('tos');" class="hover:text-emerald-400 transition">Terms of Service</button>
+                <button onclick="navigate('compliance'); showLegal('privacy');" class="hover:text-emerald-400 transition">DPDP Privacy Policy</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         INTERACTIVE CONTROLLERS & THREE.JS SPATIAL ENGINES
+         ===================================================================== -->
+    <script>
+        lucide.createIcons();
+
+        const PAGES = ['home', 'lab', 'powerhouse', 'news', 'blogs', 'pricing', 'compliance', 'citadel'];
+
+        function navigate(pageId) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById('page-' + pageId)?.classList.remove('hidden');
+
+            PAGES.forEach(id => {
+                const btn = document.getElementById('nav-' + id);
+                if (btn) {
+                    if (id === pageId) {
+                        btn.className = "nav-pill px-3.5 py-1.5 rounded-full text-cyan-400 bg-slate-800 border border-slate-700 font-semibold transition";
+                    } else if (id === 'citadel') {
+                        btn.className = "nav-pill px-3.5 py-1.5 rounded-full text-rose-300 hover:text-white transition flex items-center gap-1";
+                    } else {
+                        btn.className = "nav-pill px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition";
+                    }
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+        }
+
+        function openModal(id) { document.getElementById('modal-' + id)?.classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById('modal-' + id)?.classList.add('hidden'); }
+
+        function triggerCleanKillSwitch() {
+            document.getElementById('clean-ks-text').textContent = "All Positions Squared Off (11.2ms)";
+            document.getElementById('clean-ks-sub').textContent = "Audit #KS-2026: Redis HALT=TRUE • MPP Limit Square-Off Complete";
+            document.getElementById('clean-ks-sub').className = "font-mono text-xs text-emerald-400 font-bold";
+        }
+
+        // Underlying Switcher in 3D Options Lab
+        let currentLotSize = 65;
+        let baseSpot = 24450;
+
+        function setLabUnderlying(sym, lot, spot) {
+            currentLotSize = lot;
+            baseSpot = spot;
+            document.getElementById('lab-lot-badge').textContent = lot + ' Qty/Lot';
+            const slider = document.getElementById('lab-spot-slider');
+            slider.min = String(Math.round(spot * 0.96));
+            slider.max = String(Math.round(spot * 1.04));
+            slider.value = String(spot);
+            updateLabSurface();
+        }
+
+        // Riskfolio-Lib HRP Dynamic Lot Optimizer
+        function recomputeHRPLots() {
+            const cap = Number(document.getElementById('hrp-cap-slider').value);
+            document.getElementById('hrp-cap-label').textContent = '₹' + cap.toLocaleString('en-IN');
+            document.getElementById('hrp-lot-1').textContent = Math.max(1, Math.floor((cap * 0.284) / 145000)) + ' Lots';
+            document.getElementById('hrp-lot-2').textContent = Math.max(1, Math.floor((cap * 0.342) / 68000)) + ' Lots';
+            document.getElementById('hrp-lot-3').textContent = Math.max(1, Math.floor((cap * 0.210) / 42000)) + ' Lots';
+            document.getElementById('hrp-lot-4').textContent = Math.max(1, Math.floor((cap * 0.164) / 55000)) + ' Lots';
+        }
+
+        // OpenAlgo 35-Broker Symbol Rosetta Translator
+        function updateOpenAlgoRosetta() {
+            const u = document.getElementById('oa-und').value;
+            const st = document.getElementById('oa-strike').value || '24500';
+            const tp = document.getElementById('oa-type').value;
+            const cOrP = tp === 'CE' ? 'C' : 'P';
+
+            document.getElementById('oa-out-canon').textContent = `${u}12NOV26${st}${tp}`;
+            document.getElementById('oa-out-zerodha').textContent = `${u}26N12${st}${tp}`;
+            document.getElementById('oa-out-fyers').textContent = `NSE:${u}26NOV${st}${tp}`;
+            document.getElementById('oa-out-shoonya').textContent = `${u}12NOV26${cOrP}${st}`;
+            document.getElementById('oa-out-breeze').textContent = `${u}-12NOV26-${st}-${tp}`;
+            document.getElementById('oa-out-angel').textContent = `${u}12NOV26${st}${tp}`;
+        }
+
+        // NautilusTrader OUO Move-SL-to-Cost Simulator
+        function simulateNautilusOUO() {
+            const s1 = document.getElementById('naut-leg1-status');
+            const s2 = document.getElementById('naut-leg2-status');
+            s1.textContent = "SL FILLED @ ₹147.50";
+            s1.className = "text-rose-400 font-bold";
+            s2.textContent = "OUO FIRED → SL MOVED TO COST (₹112.0)";
+            s2.className = "text-amber-300 font-bold";
+        }
+
+        // Intraday 10,000-Path Time Machine Re-Sampler
+        function runTimeMachineSim() {
+            const win = (66 + Math.random() * 5).toFixed(1);
+            const loss = (18 + Math.random() * 4).toFixed(1);
+            const eod = (100 - Number(win) - Number(loss)).toFixed(1);
+            const rMult = (0.75 + Math.random() * 0.22).toFixed(2);
+            document.getElementById('tm-win').textContent = win + '%';
+            document.getElementById('tm-loss').textContent = loss + '%';
+            document.getElementById('tm-eod').textContent = eod + '%';
+            document.getElementById('tm-exp-r').textContent = '+' + rMult + 'R';
+        }
+
+        // Citadel Kronos K-Line Sampler
+        function runKronosSim() {
+            const rv = (9.8 + Math.random() * 1.8).toFixed(1);
+            const vrp = (14.2 - Number(rv)).toFixed(1);
+            document.getElementById('kronos-rv').textContent = rv + '%';
+            document.getElementById('kronos-vrp').textContent = '+' + vrp + ' Vol Pts';
+        }
+
+        // Pricing Period Toggle
+        function setPricingPeriod(mode) {
+            if (mode === 'annual') {
+                document.getElementById('price-pro').textContent = '₹1,999';
+                document.getElementById('price-inst').textContent = '₹6,399';
+                document.getElementById('bill-annual').className = "px-4 py-1.5 rounded-full bg-emerald-500 text-slate-950 font-bold transition";
+                document.getElementById('bill-monthly').className = "px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition";
+            } else {
+                document.getElementById('price-pro').textContent = '₹2,499';
+                document.getElementById('price-inst').textContent = '₹7,999';
+                document.getElementById('bill-monthly').className = "px-4 py-1.5 rounded-full bg-emerald-500 text-slate-950 font-bold transition";
+                document.getElementById('bill-annual').className = "px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition";
+            }
+        }
+
+        function showLegal(docId) {
+            document.querySelectorAll('.legal-pane').forEach(el => el.classList.add('hidden'));
+            document.getElementById('doc-' + docId)?.classList.remove('hidden');
+            ['legal', 'risk', 'sebi', 'tos', 'privacy'].forEach(id => {
+                const b = document.getElementById('tab-' + id);
+                if (b) {
+                    b.className = (id === docId)
+                        ? "legal-nav-btn w-full text-left px-4 py-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-400 transition"
+                        : "legal-nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-xs font-medium text-slate-300 hover:text-white transition";
+                }
+            });
+        }
+
+        const BLOG_ARTICLES = [
+            {
+                title: "Executing 3-Year Nifty Options Backtests in 174ms with Polars & Numba",
+                body: "By separating vectorized multi-timeframe indicator computation in Polars from path-dependent intrabar Stop-Loss and Trailing Stop-Loss evaluation in a Numba @njit(fastmath=True) loop, SigmaSpire evaluates 3 years of 1-minute Nifty 50 options legs in 174 milliseconds—over 250x faster than legacy retail backtesters while deducting exact post-2024 0.10% Options Sell STT, Stamp Duty, NSE Turnover Charges, and 18% GST."
+            },
+            {
+                title: "Inside Our 1-User-1-Static-IP & 9-OPS Token Bucket Order Router",
+                body: "Every user deployment on SigmaSpire binds its async HTTP transport to a dedicated whitelisted AWS NAT Static IP. Outbound orders pass through a Redis sliding-window 9.0 OPS rate limiter and automatic 50 bps Market Price Protection (MPP) limit conversion."
+            },
+            {
+                title: "Combining Google TimesFM 3.0 Cones with Kronos K-Line Tokenization",
+                body: "General LLMs struggle with raw numerical time series. SigmaSpire pairs Google Research's TimesFM 3.0 (projecting 10th-to-90th percentile intraday strike cones) with Tsinghua University's Kronos K-line tokenizer to identify high-probability short-vega regimes."
+            }
+        ];
+
+        function openArticle(idx) {
+            document.getElementById('blog-reader-title').textContent = BLOG_ARTICLES[idx].title;
+            document.getElementById('blog-reader-body').textContent = BLOG_ARTICLES[idx].body;
+        }
+
+        // =================================================================
+        // 3D ENGINE #1 (OVERVIEW): ISOMETRIC STRATEGY DAG PIPELINE
+        // =================================================================
+        function initHome3DDag() {
+            const container = document.getElementById('canvas-home-dag');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(0, 1.35, 5.2);
+            camera.lookAt(0, 0, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const group = new THREE.Group();
+            scene.add(group);
+
+            const grid = new THREE.GridHelper(4.2, 12, 0x10b981, 0x1e293b);
+            grid.position.y = -0.95;
+            group.add(grid);
+
+            const nodes = [
+                { pos: new THREE.Vector3(-1.7, 0.0, 0.0), color: 0x10b981 },
+                { pos: new THREE.Vector3(-0.55, 0.45, -0.5), color: 0x38bdf8 },
+                { pos: new THREE.Vector3(-0.55, -0.35, 0.5), color: 0x38bdf8 },
+                { pos: new THREE.Vector3(0.55, 0.05, 0.0), color: 0xf59e0b },
+                { pos: new THREE.Vector3(1.7, 0.45, -0.45), color: 0x10b981 },
+                { pos: new THREE.Vector3(1.7, -0.4, 0.45), color: 0x10b981 }
+            ];
+
+            nodes.forEach(n => {
+                const geo = new THREE.BoxGeometry(0.48, 0.36, 0.48);
+                const mat = new THREE.MeshStandardMaterial({ color: n.color, emissive: n.color, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.8 });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(n.pos);
+                group.add(mesh);
+                mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xffffff })));
+            });
+
+            const links = [[0,1], [0,2], [1,3], [2,3], [3,4], [3,5]];
+            const packets = [];
+            links.forEach((pair, idx) => {
+                const start = nodes[pair[0]].pos;
+                const end = nodes[pair[1]].pos;
+                const mid = start.clone().lerp(end, 0.5);
+                mid.y += 0.2;
+                const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+                const tube = new THREE.Mesh(
+                    new THREE.TubeGeometry(curve, 20, 0.022, 8, false),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4 })
+                );
+                group.add(tube);
+
+                const pkt = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.068, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
+                );
+                group.add(pkt);
+                packets.push({ mesh: pkt, curve, t: (idx * 0.19) % 1.0 });
+            });
+
+            const light = new THREE.PointLight(0x10b981, 2.8, 20);
+            light.position.set(4, 5, 4);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+
+            let targetY = -0.3;
+            container.addEventListener('mousemove', e => {
+                const r = container.getBoundingClientRect();
+                targetY = (((e.clientX - r.left) / r.width) * 2 - 1) * 0.75;
+            });
+
+            window.addEventListener('resize', () => {
+                if (!container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                group.rotation.y += (targetY - group.rotation.y) * 0.05;
+                packets.forEach(p => {
+                    p.t = (p.t + 0.007) % 1.0;
+                    p.mesh.position.copy(p.curve.getPointAt(p.t));
+                });
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // =================================================================
+        // 3D ENGINE #2 (OPTIONS LAB): VOLATILITY SURFACE + TIMESFM CONE
+        // =================================================================
+        let labSurfaceGeo = null;
+        let labState = { spot: 24450, iv: 0, dte: 3.5 };
+
+        function updateLabSurface() {
+            labState.spot = Number(document.getElementById('lab-spot-slider').value);
+            labState.iv = Number(document.getElementById('lab-iv-slider').value);
+            labState.dte = Number(document.getElementById('lab-dte-slider').value);
+
+            document.getElementById('lab-spot-val').textContent = labState.spot.toLocaleString('en-IN');
+            document.getElementById('lab-iv-val').textContent = (labState.iv >= 0 ? '+' : '') + labState.iv + '%';
+            document.getElementById('lab-dte-val').textContent = labState.dte.toFixed(1) + ' Days';
+
+            // Update TimesFM 3.0 P10 & P90 Safe Strike Cone Bounds
+            const coneHalfWidth = Math.round((150 + labState.dte * 25 + labState.iv * 8) / 50) * 50;
+            const p10Put = Math.round((labState.spot - coneHalfWidth) / 50) * 50;
+            const p90Call = Math.round((labState.spot + coneHalfWidth) / 50) * 50;
+            document.getElementById('timesfm-put-strike').textContent = p10Put.toLocaleString('en-IN') + ' PE';
+            document.getElementById('timesfm-call-strike').textContent = p90Call.toLocaleString('en-IN') + ' CE';
+
+            const profit = Math.round((228 * currentLotSize) - Math.abs(labState.spot - baseSpot) * 12 - labState.iv * 180);
+            document.getElementById('lab-max-profit').textContent = (profit >= 0 ? '+₹' : '-₹') + Math.abs(profit).toLocaleString('en-IN');
+        }
+
+        function initLab3DSurface() {
+            const container = document.getElementById('canvas-lab-surface');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, (container.clientWidth || 700) / (container.clientHeight || 380), 0.1, 100);
+            camera.position.set(0, 1.65, 5.1);
+            camera.lookAt(0, 0, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth || 700, container.clientHeight || 380);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const group = new THREE.Group();
+            scene.add(group);
+
+            labSurfaceGeo = new THREE.PlaneGeometry(3.8, 2.6, 36, 26);
+            labSurfaceGeo.rotateX(-Math.PI / 2);
+            const colors = new Float32Array(labSurfaceGeo.attributes.position.count * 3);
+            labSurfaceGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.6, side: THREE.DoubleSide });
+            group.add(new THREE.Mesh(labSurfaceGeo, mat));
+            group.add(new THREE.Mesh(labSurfaceGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.12 })));
+
+            const grid = new THREE.GridHelper(4.2, 12, 0x10b981, 0x1e293b);
+            grid.position.y = -0.95;
+            group.add(grid);
+
+            const light = new THREE.PointLight(0x10b981, 2.8, 25);
+            light.position.set(4, 6, 4);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+
+            let targetRotY = -0.45, targetRotX = 0.25;
+            container.addEventListener('mousemove', e => {
+                const r = container.getBoundingClientRect();
+                targetRotY = (((e.clientX - r.left) / r.width) * 2 - 1) * 1.1;
+                targetRotX = 0.15 + (-((e.clientY - r.top) / r.height) * 2 + 1) * 0.35;
+            });
+
+            window.addEventListener('resize', () => {
+                if (!container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            let clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = clock.getElapsedTime();
+                group.rotation.y += (targetRotY - group.rotation.y) * 0.06;
+                group.rotation.x += (targetRotX - group.rotation.x) * 0.06;
+
+                if (labSurfaceGeo) {
+                    const pos = labSurfaceGeo.attributes.position;
+                    const col = labSurfaceGeo.attributes.color;
+                    const spotShift = ((labState.spot - baseSpot) / (baseSpot * 0.025)) * 1.3;
+                    const widthFactor = 0.75 + (labState.dte / 7.0) * 0.45 + labState.iv * 0.02;
+
+                    for (let i = 0; i < pos.count; i++) {
+                        const x = pos.getX(i);
+                        const z = pos.getZ(i);
+                        const d = x - spotShift;
+                        const bell = Math.exp(-(d * d) / Math.max(0.25, widthFactor));
+                        const y = (1.35 * bell - 0.55) * ((z + 1.8) / 3.0) + Math.sin(x * 2 + t) * 0.025;
+                        pos.setY(i, y);
+
+                        if (y > 0.16) col.setXYZ(i, 0.06, 0.78, 0.52);
+                        else if (y > -0.1) col.setXYZ(i, 0.22, 0.74, 0.97);
+                        else col.setXYZ(i, 0.95, 0.24, 0.36);
+                    }
+                    pos.needsUpdate = true;
+                    col.needsUpdate = true;
+                    labSurfaceGeo.computeVertexNormals();
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // =================================================================
+        // 3D ENGINE #3 (DAILY PULSE): CALL/PUT OI MATRIX
+        // =================================================================
+        function initNews3DOiMatrix() {
+            const container = document.getElementById('canvas-news-oi');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, (container.clientWidth || 800) / (container.clientHeight || 380), 0.1, 100);
+            camera.position.set(0, 1.4, 5.2);
+            camera.lookAt(0, 0, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth || 800, container.clientHeight || 380);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const group = new THREE.Group();
+            scene.add(group);
+
+            const grid = new THREE.GridHelper(4.4, 14, 0xf59e0b, 0x1e293b);
+            grid.position.y = -0.95;
+            group.add(grid);
+
+            const bars = [];
+            for (let i = 0; i < 13; i++) {
+                const x = (i - 6) * 0.28;
+                const strike = 23800 + i * 100;
+
+                const isPutWall = (strike === 24200);
+                const pH = isPutWall ? 1.8 : (0.35 + Math.exp(-Math.pow(i - 4, 2) / 4.5) * 0.9);
+                const pMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 1, 0.22),
+                    new THREE.MeshStandardMaterial({ color: isPutWall ? 0x34d399 : 0x059669, metalness: 0.6, roughness: 0.25 })
+                );
+                pMesh.position.set(x, -0.95 + pH / 2, 0.4);
+                pMesh.scale.y = pH;
+                group.add(pMesh);
+                bars.push({ mesh: pMesh, baseH: pH, phase: i * 0.4 });
+
+                const isCallWall = (strike === 24600);
+                const cH = isCallWall ? 1.9 : (0.35 + Math.exp(-Math.pow(i - 8, 2) / 4.5) * 0.95);
+                const cMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 1, 0.22),
+                    new THREE.MeshStandardMaterial({ color: isCallWall ? 0xfb7185 : 0xe11d48, metalness: 0.6, roughness: 0.25 })
+                );
+                cMesh.position.set(x, -0.95 + cH / 2, -0.4);
+                cMesh.scale.y = cH;
+                group.add(cMesh);
+                bars.push({ mesh: cMesh, baseH: cH, phase: i * 0.4 + 1.4 });
+
+                if (strike === 24400) {
+                    const pin = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.045, 0.045, 2.1, 16),
+                        new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+                    );
+                    pin.position.set(x, 0.1, 0);
+                    group.add(pin);
+                }
+            }
+
+            const light = new THREE.PointLight(0xffffff, 2.2, 20);
+            light.position.set(4, 6, 5);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+
+            let rotY = -0.3;
+            container.addEventListener('mousemove', e => {
+                const r = container.getBoundingClientRect();
+                rotY = (((e.clientX - r.left) / r.width) * 2 - 1) * 0.85;
+            });
+
+            window.addEventListener('resize', () => {
+                if (!container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            let clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = clock.getElapsedTime();
+                group.rotation.y += (rotY - group.rotation.y) * 0.05;
+                bars.forEach(b => {
+                    const h = b.baseH * (1 + Math.sin(t * 2 + b.phase) * 0.08);
+                    b.mesh.scale.y = h;
+                    b.mesh.position.y = -0.95 + h / 2;
+                });
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        window.onload = function () {
+            initHome3DDag();
+            initLab3DSurface();
+            initNews3DOiMatrix();
+        };
+    </script>
+</body>
+</html>

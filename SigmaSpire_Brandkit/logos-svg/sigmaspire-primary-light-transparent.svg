@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="100%" height="100%">
+  <defs>
+    <linearGradient id="liquidCopperSpireL" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C85A32"/>
+      <stop offset="50%" stop-color="#E07A5F"/>
+      <stop offset="100%" stop-color="#F29E4C"/>
+    </linearGradient>
+    <linearGradient id="argonPlasmaL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5E72E4"/>
+      <stop offset="100%" stop-color="#4054B2"/>
+    </linearGradient>
+    <filter id="argonGlowL" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  <g transform="translate(42, 22)">
+    <polygon points="78,4 146,42 146,114 78,152 10,114 10,42" fill="#F8F6F0" stroke="url(#argonPlasmaL)" stroke-width="2"/>
+    <polygon points="78,12 138,46 138,110 78,144 18,110 18,46" fill="none" stroke="#E07A5F" stroke-opacity="0.45" stroke-dasharray="4 4"/>
+    <polygon points="78,8 100,138 78,122" fill="url(#liquidCopperSpireL)" filter="url(#argonGlowL)"/>
+    <polygon points="78,8 56,138 78,122" fill="url(#argonPlasmaL)" opacity="0.95"/>
+    <path d="M 36,36 L 122,36 L 114,50 L 62,50 L 94,78 L 62,106 L 118,106 L 124,120 L 36,120 L 36,108 L 72,78 L 36,48 Z" 
+          fill="#181614" 
+          stroke="#11100E" 
+          stroke-width="0.75"/>
+    <circle cx="78" cy="8" r="4.5" fill="#C85A32"/>
+  </g>
+  <g transform="translate(216, 88)">
+    <text x="0" y="0" font-family="'Plus Jakarta Sans', sans-serif" font-size="45" font-weight="800" letter-spacing="-1.2" fill="#181614">
+      SIGMA<tspan fill="url(#liquidCopperSpireL)">SPIRE</tspan>
+    </text>
+    <line x1="2" y1="18" x2="380" y2="18" stroke="#181614" stroke-opacity="0.18" stroke-width="1.5"/>
+    <circle cx="152" cy="18" r="3.5" fill="#5E72E4"/>
+    <circle cx="232" cy="18" r="3.5" fill="#C85A32"/>
+    <text x="2" y="42" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" letter-spacing="2.6" fill="#68635B">
+      INSTITUTIONAL ALGORITHMIC EXECUTION • IN &amp; US
+    </text>
+  </g>
+</svg>

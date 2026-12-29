@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/design-tokens",
+  "brand": "SigmaSpire",
+  "version": "2.0.0",
+  "description": "Institutional Algorithmic Execution color palette across IN & US financial infrastructure",
+  "palettes": {
+    "argonVoid": {
+      "950": { "hex": "#11100E", "rgb": "17, 16, 14", "cmyk": "68, 64, 69, 78", "pantone": "PMS 419 C", "role": "Deepest canvas background & console fill" },
+      "900": { "hex": "#181614", "rgb": "24, 22, 20", "cmyk": "65, 60, 63, 72", "pantone": "PMS Black 7 C", "role": "Card container & panel background" },
+      "800": { "hex": "#271F24", "rgb": "39, 31, 36", "cmyk": "60, 68, 55, 65", "pantone": "PMS 440 C", "role": "Warm basalt radial aura & elevated layer" }
+    },
+    "liquidCopper": {
+      "base": { "hex": "#E07A5F", "rgb": "224, 122, 95", "hsl": "13, 68%, 63%", "cmyk": "10, 64, 65, 1", "pantone": "PMS 7522 C", "role": "Core brand energy, SPIRE wordmark gradient center, buy indicator" },
+      "dark": { "hex": "#C85A32", "rgb": "200, 90, 50", "hsl": "16, 60%, 49%", "cmyk": "16, 75, 90, 5", "pantone": "PMS 174 C", "role": "Gradient start, active trade telemetry, risk threshold border" },
+      "light": { "hex": "#F29E4C", "rgb": "242, 158, 76", "hsl": "30, 86%, 62%", "cmyk": "2, 43, 79, 0", "pantone": "PMS 1375 C", "role": "Apex glowing node, gradient end, highlighted alpha signal" }
+    },
+    "argonPlasma": {
+      "base": { "hex": "#5E72E4", "rgb": "94, 114, 228", "hsl": "231, 71%, 63%", "cmyk": "66, 56, 0, 0", "pantone": "PMS 2726 C", "role": "Precision hexagonal cage, telemetry data stream, primary interactive focus" },
+      "light": { "hex": "#7C8FF8", "rgb": "124, 143, 248", "hsl": "231, 91%, 73%", "cmyk": "51, 42, 0, 0", "pantone": "PMS 2716 C", "role": "Plasma rim glow, left facet ambient reflection" },
+      "dark": { "hex": "#4054B2", "rgb": "64, 84, 178", "hsl": "229, 47%, 47%", "cmyk": "81, 70, 0, 0", "pantone": "PMS 2746 C", "role": "Light mode high-contrast stroke" }
+    },
+    "champagneMetal": {
+      "ivory": { "hex": "#F4F1EA", "rgb": "244, 241, 234", "hsl": "42, 33%, 94%", "cmyk": "3, 3, 6, 0", "pantone": "PMS 7527 C", "role": "Primary typography, Greek Sigma mark fill, high-contrast borders" },
+      "metallic": { "hex": "#C2BCB0", "rgb": "194, 188, 176", "hsl": "40, 12%, 73%", "cmyk": "25, 21, 27, 0", "pantone": "PMS 7528 C", "role": "Metallic surface shading & secondary UI borders" },
+      "muted": { "hex": "#A6A096", "rgb": "166, 160, 150", "hsl": "38, 9%, 62%", "cmyk": "37, 33, 39, 1", "pantone": "PMS Warm Gray 6 C", "role": "Sub-rule text, mono labels, institutional taglines" }
+    },
+    "semanticMarkets": {
+      "alphaProfit": { "hex": "#10B981", "rgb": "16, 185, 129", "role": "Positive PnL, profitable order execution, live exchange heartbeat" },
+      "riskHalt": { "hex": "#EF4444", "rgb": "239, 68, 68", "role": "Emergency circuit trip, hard stop-loss trigger, order rejection" },
+      "volatilityAlert": { "hex": "#F59E0B", "rgb": "245, 158, 11", "role": "Delta surge warning, liquidity drain flag, slippage alert" },
+      "neutralTelemetry": { "hex": "#64748B", "rgb": "100, 116, 139", "role": "Order book resting depth, cancelled fills, disabled routes" }
+    }
+  },
+  "distributionRatio": {
+    "argonBasaltVoid": "60%",
+    "champagneIvory": "25%",
+    "liquidCopperSpire": "10%",
+    "argonPlasma": "5%"
+  }
+}

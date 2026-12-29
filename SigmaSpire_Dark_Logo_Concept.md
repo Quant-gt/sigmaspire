@@ -1,0 +1,1 @@
+![image](https://cdn-desktop-ai-media.oai.operacdn.com/public/generated_images/3bbbcb4b-7b86-11f1-a097-69bc1aa15bab/sigmaspire_logo_80ae9c31.png)
